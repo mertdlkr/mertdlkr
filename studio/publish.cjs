@@ -43,10 +43,14 @@ function font(family,file,weight,license){
 const jersey=font('Jersey 10','jersey','400','jersey10');
 const pixelify=font('Pixelify Sans','pixelify','400 700','pixelifysans');
 const client=source('scene.js')+'\n'+source('studio.js');
+function backdrop(images){
+  return room.replace('<g id="officeArt"></g>',()=>'<g id="officeArt">'+images+'</g>');
+}
+const interactive=backdrop('<image width="1774" height="887" href="night.png"/>'+
+  '<image id="day" width="1774" height="887" href="day.png"/>');
 const html=template.replace('__DATA__',()=>snapshot)
   .replace('__FONTS__',()=>jersey+'\n'+pixelify)
-  .replace('__SVG__',()=>room)
-  .replace('__NIGHT__','night.png').replace('__DAY__','day.png')
+  .replace('__SVG__',()=>interactive)
   .replace('__SCRIPT__',()=>client).replace('__URL__',read('weather-url.txt').trim())
   .replace('<figure role=',day?'<figure class="sun" role=':'<figure role=');
 assert(!/__\w+__/.test(html));
@@ -66,18 +70,22 @@ function bubble(name,x,y,delay,side=false){
     <text text-anchor="middle" y="45" font-family="Jersey 10, monospace" font-size="45" fill="#312133">${name}</text>
   </g>`;
 }
-const pets=`<image x="162" y="714" width="300" height="150" href="data:image/png;base64,${base64('dobby.png')}"/>`
-  +bubble('Mia',328,368,0)+bubble('Dobby',544,769,8,true);
-let card=room.replace('aria-hidden="true"','role="img" aria-label="'+label+'"')
-   .replace('<defs>',()=>'<title>'+label+'</title><style><![CDATA['+jersey+']]></style><image width="1774" height="887" href="data:image/png;base64,'+image+'"/><defs>')
+const names=bubble('Mia',300,368,0)+bubble('Dobby',544,769,8,true);
+let card=backdrop('<image width="1774" height="887" href="data:image/png;base64,'+image+'"/>')
+   .replace('href="dobby.png?v=sleep"',()=>'href="data:image/png;base64,'+base64('dobby.png')+'"')
+   .replace('aria-hidden="true"','role="img" aria-label="'+label+'"')
+   .replace('<defs>',()=>'<title>'+label+'</title><style><![CDATA['+jersey+']]></style><defs>')
    .replaceAll('var(--skyTop,#151c37)',top).replaceAll('var(--skyBottom,#304672)',bottom)
    .replace('<g id="weather"></g>',()=>'<g id="weather">'+outside(day,conditions(weather.current))+'</g>')
-   .replace('</svg>',()=>pets+'</svg>');
+   .replace('</svg>',()=>names+'</svg>');
 const seconds=(+updated.slice(11,13)*60+ +updated.slice(14,16))*60+ +updated.slice(17,19);
 for(const [name,dur] of [['seconds',60],['minutes',3600],['hours',43200]]){
   const a=seconds%dur*360/dur;
   card=card.replace('id="'+name+'"/>',`id="${name}"><animateTransform attributeName="transform" type="rotate" from="${a}" to="${a+360}" dur="${dur}s" repeatCount="indefinite"/></path>`);
 }
-assert(!/<script\b|href="https?:/i.test(card));
+assert(!/<script\b|href="(?!#|data:)/i.test(card));
+for(const id of ['miaBreath','dobbyBreath','miaDream','dobbyDream']){
+  assert([html,card].every(output=>output.includes('id="'+id+'"')));
+}
 assert(card.includes('id="steam"><g')&&card.includes('id="fans"><g'));
 write('office.svg',card);

@@ -1,5 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 887" width="1774" height="887" aria-hidden="true" id="room">
  <defs>
+  <!-- Follow each back up to the ear, leaving the head, paws and tail at rest. -->
+  <radialGradient id="furEdge">
+   <stop offset=".6" stop-color="white"/>
+   <stop offset="1" stop-color="white" stop-opacity="0"/>
+  </radialGradient>
+  <mask id="miaBack" maskUnits="userSpaceOnUse" x="222" y="453" width="102" height="65">
+   <ellipse cx="273" cy="463" rx="51" ry="55" fill="url(#furEdge)"/>
+  </mask>
+  <mask id="dobbyBack" maskUnits="userSpaceOnUse" x="193" y="737" width="114" height="62">
+   <ellipse cx="250" cy="749" rx="57" ry="50" fill="url(#furEdge)"/>
+  </mask>
+  <path id="sleepZ" fill="#fff2c8" stroke="#18182e" stroke-width="5" paint-order="stroke"
+    d="M-12-12H12V-6H9V-3H6V0H3V3H0V6H12V12H-12V6H-9V3H-6V0H-3V-3H0V-6H-12Z"/>
   <clipPath id="glass">
    <path d="M0 0H7V15H0ZM13 0H28V15H13ZM70 0H196V15H70ZM214 0H311V15H214ZM329 0H414V15H329ZM433 0H552V15H433ZM0 46H28V114H0ZM0 119H27V194H0ZM0 202H27V276H0ZM0 282H27V402H0ZM0 409H27V485H0ZM70 46H311V459L280 460 258 469 238 487 227 504H134L114 485 100 495 70 504ZM329 46H552V364L540 369V445L535 449 532 485 467 503H396L389 485 393 468 384 467 370 479 350 477 331 464 329 464Z"/>
   </clipPath>
@@ -24,6 +37,8 @@
     <use href="#leaf" transform="translate(-7 86) scale(.7 .83)" color="#a7b62b"/>
   </g>
  </defs>
+ <g id="officeArt"></g>
+ <image id="dogArt" x="162" y="714" width="300" height="150" href="dobby.png?v=sleep"/>
  <g clip-path="url(#glass)">
   <g id="weather"></g>
   <g id="water" stroke="#ffecb4" stroke-width="3"></g>
@@ -94,4 +109,5 @@
    <path stroke="#c05d35" stroke-width="2.7" d="M0 9V-40" id="seconds"/>
    <circle fill="#221927" r="5"/>
  </g>
+ <g id="sleep"></g>
 </svg>

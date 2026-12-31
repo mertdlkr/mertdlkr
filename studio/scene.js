@@ -24,8 +24,29 @@ function markup(nodes){
 }
 const anim=(e,attributeName,values,dur,begin=0,extras={})=>svg(e,'animate',{attributeName,values,dur:dur+'s',begin:begin+'s',repeatCount:'indefinite',...extras});
 const move=(e,type,from,to,dur,begin=0)=>svg(e,'animateTransform',{attributeName:'transform',type,from,to,dur:dur+'s',begin:begin+'s',repeatCount:'indefinite'});
+function sleepingPet(parent,id,art,x,y,lift,period,phase){
+  const breath=svg(parent,'g',{id:id+'Breath',mask:'url(#'+id+'Back)'});
+  svg(breath,'use',{href:'#'+art});
+  // A short inhale, longer exhale and a quiet pause between breaths.
+  svg(breath,'animateTransform',{
+    attributeName:'transform',type:'translate',values:'0 0;0 -'+lift+';0 0;0 0',
+    keyTimes:'0;.38;.89;1',calcMode:'spline',keySplines:'.4 0 .5 1;.4 0 .55 1;0 0 1 1',
+    dur:period+'s',begin:-phase+'s',repeatCount:'indefinite'
+  });
+  const trail=svg(parent,'g',{id:id+'Dream',transform:'translate('+x+' '+y+')'});
+  for(let i=0;i<3;i++){
+    const start=-(phase+i*period/3);
+    const z=svg(trail,'g',{});
+    move(z,'translate','0 0','60 -100',period,start);
+    anim(z,'opacity','0;1;1;0',period,start,{keyTimes:'0;.13;.79;1'});
+    const glyph=svg(z,'use',{href:'#sleepZ'});
+    move(glyph,'scale','.65','1.35',period,start);
+  }
+}
 function interior(){
-  const rack=[],fans=[],steam=[],water=[];
+  const rack=[],fans=[],steam=[],water=[],sleep=[];
+  sleepingPet(sleep,'mia','officeArt',394,462,5,3.8,.45);
+  sleepingPet(sleep,'dobby','dogArt',398,747,6,4.6,2.25);
   [369,400,430,504,547,580,614,645].forEach((y,i)=>{
     for(let j=0;j<3;j++){
       const x=[1626,1637,1717][j]+(i%3===2&&j===1?11:0);
@@ -56,7 +77,7 @@ function interior(){
     anim(glint,'opacity','0;.95;.12;.34;0;0',1.95+i%5*.47,-.42*i);
     move(glint,'translate','-3 0','9 1',1.95+i%5*.47,-.42*i);
   });
-  return Object.fromEntries(Object.entries({rack,fans,steam,water}).map(([id,children])=>[id,markup(children)]));
+  return Object.fromEntries(Object.entries({rack,fans,steam,water,sleep}).map(([id,children])=>[id,markup(children)]));
 }
 
 function conditions(c,mode=0){
