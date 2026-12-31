@@ -1,3 +1,14 @@
+// One Istanbul clock for the live room, the weather and the Pages snapshot.
+const istanbulFormatter=new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Europe/Istanbul',hourCycle:'h23',timeZoneName:'longOffset',
+  year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'
+});
+function istanbulTime(date=new Date()){
+  const parts=istanbulFormatter.formatToParts(date);
+  const {year,month,day,hour,minute,second,timeZoneName}=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  return year+'-'+month+'-'+day+'T'+hour+':'+minute+':'+second+(timeZoneName.slice(3)||'+00:00');
+}
+
 // Share the same declarative animation between GitHub's SVG image and the interactive room.
 // All elements are local. No scripts or external resources are required in the SVG.
 function svg(parent,tag,attrs){
@@ -101,4 +112,4 @@ function outside(day,{rain,snow,storm,fog,cover,cloudy}){
 function skyColors(day){
   return day?['#86a7c6','#d1dae5']:['#111934','#334878'];
 }
-if(typeof module!=='undefined')module.exports={interior,conditions,outside,skyColors};
+if(typeof module!=='undefined')module.exports={istanbulTime,interior,conditions,outside,skyColors};

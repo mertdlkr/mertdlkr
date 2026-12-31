@@ -1,8 +1,9 @@
 """Summarize activity without publishing repository or commit identifiers."""
 import datetime as dt
+from zoneinfo import ZoneInfo
 import subprocess, json, time, collections, pathlib, sys, os
 out=pathlib.Path(os.environ.get("RUNNER_TEMP", "."))
-tz=dt.timezone(dt.timedelta(hours=3))
+tz=ZoneInfo("Europe/Istanbul")
 now=dt.datetime.now(tz)
 end=now.date()
 start=end-dt.timedelta(days=364)
@@ -27,7 +28,9 @@ def atom(path,obj):
     tmp.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')))
     tmp.replace(p)
 calendar_only='--contributions' in sys.argv
-window='(from:"%sT00:00:00+03:00",to:"%sT23:59:59+03:00")' % (start,end)
+window='(from:"%s",to:"%s")' % (
+    dt.datetime.combine(start,dt.time.min,tz).isoformat(),
+    dt.datetime.combine(end,dt.time(23,59,59),tz).isoformat())
 v=query('''{user(login:"mertdlkr"){id login repositories(privacy:PUBLIC, isFork:false, ownerAffiliations:[OWNER]){totalCount}
 contributionsCollection'''+window+'''{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}''')['user']
 assert v['login']=='mertdlkr'

@@ -5,20 +5,22 @@ function domSVG(parent,tag,attrs){
   parent.appendChild(e);return e;
 }
 let live=snapshot.weather, mode=0,lastScene='',lastRefresh=0;
-const nowTR=()=>new Date(Date.now()+10800000).toISOString();
+// The API returns local wall times without an offset.
+const weatherAge=(time,current)=>Date.parse(time)-Date.parse(current.time+time.slice(19));
 const niceTime=s=>s?.slice(11,16)||'';
 function clock(){
-  const time=nowTR(),h=+time.slice(11,13),m=+time.slice(14,16),s=+time.slice(17,19);
-  for (const [id,angle] of [['hours',(h%12+m/60)*30],['minutes',(m+s/60)*6],['seconds',s*6]])$(id).setAttribute('transform','rotate('+angle+')');
-  $('tz').textContent='İstanbul · '+time.slice(11,19);
+  const time=istanbulTime(),h=+time.slice(11,13),m=+time.slice(14,16),s=+time.slice(17,19);
+  for (const [id,angle] of [['hours',(h%12+m/60+s/3600)*30],['minutes',(m+s/60)*6],['seconds',s*6]])$(id).setAttribute('transform','rotate('+angle+')');
+  $('tz').dateTime=time;
+  $('tz').textContent=time.slice(11,19);
 }
 function weather(){
-  const time=nowTR(),date=time.slice(0,10),daily=live.daily,c=live.current;
+  const time=istanbulTime(),date=time.slice(0,10),daily=live.daily,c=live.current;
   const index=Math.max(0,daily.time.indexOf(date)),rise=niceTime(daily.sunrise[index]),set=niceTime(daily.sunset[index]);
   const minute=niceTime(time),day=mode===0?minute>=rise&&minute<set:mode===1||mode===4;
   const sky=conditions(c,mode);
   const {label}=sky;
-  const age=(Date.parse(time)-Date.parse(c.time+'Z'))/60000;
+  const age=weatherAge(time,c)/60000;
   $('skyLabel').textContent=mode===0?'· '+Number(c.temperature_2m).toLocaleString('tr-TR')+' °C · '+label+(age>50?' · son veri':''):'· '+label+' · Örnek';
   $('source').textContent='Open-Meteo · '+niceTime(c.time)+'   ↑ '+rise+'   ↓ '+set;
   const key=[day,c.weather_code,c.cloud_cover,mode].join('/');
@@ -62,7 +64,7 @@ function buildGrid(){
  const epoch=Date.parse(data.start+'T00:00:00Z'),offset=new Date(epoch).getUTCDay(),width=Math.ceil((offset+days.length)/7)*12;
  const pad=compact?0:34,top=compact?25:19;
  el.setAttribute('viewBox','0 0 '+(width+pad)+' '+(top+85));
- const text=(x,y,s)=>{const a=domSVG(el,'text',{x,y,fill:'#a1afbf','font-size':compact?17:11,'font-family':'system-ui'});a.textContent=s};
+ const text=(x,y,s)=>{const a=domSVG(el,'text',{x,y,fill:'#b5c8e2','font-size':compact?20:12});a.textContent=s};
  if(!compact)['Mon','Wed','Fri'].forEach((s,i)=>text(0,top+20+24*i,s));
  let last=-100,picked=null;
  days.forEach((count,i)=>{
@@ -73,7 +75,7 @@ function buildGrid(){
    const unit=commits?'commit':'contribution';
    const label=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · '+count+' '+unit+(count===1?'':'s');
    const index=count===0?0:count<6?1:count<16?2:count<35?3:4;
-   const r=domSVG(el,'rect',{x,y,width:10,height:10,rx:2,fill:colors[index],'aria-label':label,role:'button',tabindex:-1});
+   const r=domSVG(el,'rect',{x,y,width:10,height:10,fill:colors[index],'aria-label':label,role:'button',tabindex:-1});
    const key=d.toISOString().slice(0,10);
    function pick(){if(picked){picked.classList.remove('chosen');picked.tabIndex=-1}picked=r;selection=key;r.classList.add('chosen');r.tabIndex=0;$('selected').textContent=label}
    r.addEventListener('pointerenter',pick);r.addEventListener('click',pick);r.addEventListener('focus',pick);
@@ -115,38 +117,50 @@ async function syncWeather(){
   if(w.current.time>=live.current.time&&w.daily?.sunrise?.length){live=w;weather()}
  }catch{}
 }
-clock();update(snapshot);
-setInterval(clock,1000);setInterval(weather,30000);
+function tick(){
+  clock();
+  setTimeout(tick,1000-Date.now()%1000);
+}
+tick();update(snapshot);
+setInterval(weather,30000);
 setInterval(syncStats,300000);setInterval(syncWeather,900000);
-if(Date.parse(nowTR())-Date.parse(live.current.time+'Z')>900000)syncWeather();
+if(weatherAge(istanbulTime(),live.current)>900000)syncWeather();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncStats();syncWeather();clock();weather()}});
 
-function greetMia(){
-  const cat=$('mia'),scene=cat.closest('figure'),speech=$('speech');
-  let timeout,hover=false;
-  function show(){
+function greetPets(){
+  const speech=$('speech');
+  let timeout;
+  function clear(){
     clearTimeout(timeout);
-    scene.classList.add('purr');
-    speech.setAttribute('aria-hidden','false');
+    speech.setAttribute('aria-hidden','true');
   }
-  function hide(wait){
-    clearTimeout(timeout);
-    timeout=setTimeout(()=>{
-      if(!hover){
-        scene.classList.remove('purr');
-        speech.setAttribute('aria-hidden','true');
+  for(const id of ['mia','dobby']){
+    const name=$(id+'Hint').textContent.trim();
+    for(const target of [$(id),$(id+'Hint')]){
+      let hovering=false;
+      function show(){
+        clearTimeout(timeout);
+        speech.dataset.pet=id;
+        $('petName').textContent=name;
+        speech.setAttribute('aria-hidden','false');
       }
-    },wait);
+      function hideAfter(ms){
+        if(speech.dataset.pet!==id)return;
+        clearTimeout(timeout);
+        timeout=setTimeout(clear,ms);
+      }
+      target.addEventListener('pointerenter',e=>{
+        if(e.pointerType!=='touch'){hovering=true;show()}
+      });
+      target.addEventListener('pointerleave',e=>{
+        hovering=false;
+        if(e.pointerType!=='touch')hideAfter(250);
+      });
+      target.addEventListener('focus',show);
+      target.addEventListener('blur',()=>{if(!hovering)hideAfter(0)});
+      target.addEventListener('click',()=>{show();if(!hovering)hideAfter(2600)});
+    }
   }
-  const pet=()=>{show();hide(2600)};
-  cat.addEventListener('pointerenter',e=>{
-    if(e.pointerType!=='touch'){hover=true;show()}
-  });
-  cat.addEventListener('pointerleave',()=>{hover=false;hide(900)});
-  cat.addEventListener('focus',show);
-  cat.addEventListener('blur',()=>hide(0));
-  cat.addEventListener('click',pet);
-  $('miaHint').addEventListener('click',pet);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hover=false;hide(0)}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
 }
-greetMia();
+greetPets();

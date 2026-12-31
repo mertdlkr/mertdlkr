@@ -2,16 +2,17 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {interior,conditions,outside,skyColors}=require('./scene.js');
+const {istanbulTime,interior,conditions,outside,skyColors}=require('./scene.js');
 const tmp=process.env.RUNNER_TEMP || '.';
 const out=process.argv[2] || '_site';
 const source=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+const base64=file=>fs.readFileSync(path.join(__dirname,file),'base64');
 const read=file=>fs.readFileSync(path.join(tmp,file),'utf8');
 fs.mkdirSync(out,{recursive:true});
 const write=(name,value)=>fs.writeFileSync(path.join(out,name),value);
 const activity=JSON.parse(read('activity.json'));
 const weather=JSON.parse(read('weather.json'));
-const updated=new Date(Date.now()+10800000).toISOString().slice(0,19)+'+03:00';
+const updated=istanbulTime();
 const snapshot=JSON.stringify({activity,weather,updated}).replaceAll('<','\\u003c');
 assert.deepEqual(Object.keys(activity).sort(),['active','contributions','counts','end','kind','publicRepos','shared','start','total','weekly']);
 assert(['commits','contributions'].includes(activity.kind));
@@ -30,8 +31,20 @@ for(const [id,contents] of Object.entries(interior())){
   room=room.replace(new RegExp('(<g id="'+id+'"[^>]*>)</g>'),'$1'+contents+'</g>');
 }
 const template=source('template.html');
+// Bundle each face with its license. Latin Extended supplies İ, ğ and ş.
+function font(family,file,weight,license){
+  const rules=['','-ext'].map(suffix=>{
+    const src=base64('fonts/'+file+suffix+'.woff2');
+    const range=suffix?'unicode-range:U+0100-0130,U+0132-017F;':'';
+    return `@font-face{font-family:'${family}';src:url(data:font/woff2;base64,${src}) format('woff2');font-weight:${weight};font-display:swap;${range}}`;
+  });
+  return '/* '+source('fonts/'+license+'-OFL.txt')+' */\n'+rules.join('\n');
+}
+const jersey=font('Jersey 10','jersey','400','jersey10');
+const pixelify=font('Pixelify Sans','pixelify','400 700','pixelifysans');
 const client=source('scene.js')+'\n'+source('studio.js');
 const html=template.replace('__DATA__',()=>snapshot)
+  .replace('__FONTS__',()=>jersey+'\n'+pixelify)
   .replace('__SVG__',()=>room)
   .replace('__NIGHT__','night.png').replace('__DAY__','day.png')
   .replace('__SCRIPT__',()=>client).replace('__URL__',read('weather-url.txt').trim())
@@ -39,22 +52,27 @@ const html=template.replace('__DATA__',()=>snapshot)
 assert(!/__\w+__/.test(html));
 write('index.html',html);
 write('snapshot.json',snapshot);
-for(const f of ['day.png','night.png'])fs.copyFileSync(path.join(__dirname,f),path.join(out,f));
+for(const f of ['day.png','night.png','dobby.png'])fs.copyFileSync(path.join(__dirname,f),path.join(out,f));
 
 // An independent, noninteractive image for embedding in Markdown.
-const image=fs.readFileSync(path.join(__dirname,day?'day.png':'night.png')).toString('base64');
+const image=base64(day?'day.png':'night.png');
 const [top,bottom]=skyColors(day);
-const label='Mia the tabby in an Istanbul office overlooking the Bosphorus';
-const bubble=`<g opacity="0" transform="translate(327 367)">
-  <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.22;.24;.42;.45;1" dur="16s" repeatCount="indefinite"/>
-  <path fill="#ffefc5" stroke="#221627" stroke-width="5" d="M0 0h242v66H50L28 86V66H0Z"/>
-  <text x="18" y="44" font-family="monospace" font-size="35" font-weight="bold" fill="#312133">Mia: Miyav!</text>
- </g>`;
+const label='Mia the tabby and Dobby the Jack Russell in an Istanbul office overlooking the Bosphorus';
+function bubble(name,x,y,delay,side=false){
+  const outline=side?'H-76V56H-84V42H-96V22H-84V8H-76Z':'H10V76H-10V64H-76V56H-84V8H-76Z';
+  return `<g opacity="0" transform="translate(${x} ${y})">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" begin="${delay}s" keyTimes="0;.16;.18;.37;.40;1" dur="16s" repeatCount="indefinite"/>
+    <path fill="#ffefc5" stroke="#221627" stroke-width="5" d="M-76 0H76V8H84V56H76V64${outline}"/>
+    <text text-anchor="middle" y="45" font-family="Jersey 10, monospace" font-size="45" fill="#312133">${name}</text>
+  </g>`;
+}
+const pets=`<image x="1098" y="609" width="240" height="240" href="data:image/png;base64,${base64('dobby.png')}"/>`
+  +bubble('Mia',328,368,0)+bubble('Dobby',1406,650,8,true);
 let card=room.replace('aria-hidden="true"','role="img" aria-label="'+label+'"')
-   .replace('<defs>',()=>'<title>'+label+'</title><image width="1774" height="887" href="data:image/png;base64,'+image+'"/><defs>')
+   .replace('<defs>',()=>'<title>'+label+'</title><style><![CDATA['+jersey+']]></style><image width="1774" height="887" href="data:image/png;base64,'+image+'"/><defs>')
    .replaceAll('var(--skyTop,#151c37)',top).replaceAll('var(--skyBottom,#304672)',bottom)
    .replace('<g id="weather"></g>',()=>'<g id="weather">'+outside(day,conditions(weather.current))+'</g>')
-   .replace('</svg>',bubble+'</svg>');
+   .replace('</svg>',()=>pets+'</svg>');
 const seconds=(+updated.slice(11,13)*60+ +updated.slice(14,16))*60+ +updated.slice(17,19);
 for(const [name,dur] of [['seconds',60],['minutes',3600],['hours',43200]]){
   const a=seconds%dur*360/dur;

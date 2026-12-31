@@ -4,110 +4,160 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mert Ali Dalkır · İstanbul</title>
-<meta name="description" content="Mert’s pixel office overlooking the Bosphorus. Istanbul weather, GitHub activity and Mia the tabby.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='0' y='25' font-size='26'%3E🐾%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Mert’s pixel office overlooking the Bosphorus. Istanbul weather, GitHub activity, Mia the tabby and Dobby the Jack Russell.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9'%3E%3Cpath fill='%23ff8674' d='M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1Z'/%3E%3C/svg%3E">
 <style>
+__FONTS__
 /* site */
-:root{color-scheme:dark;--background:#090d14;--foreground:#e8edf6;--muted-foreground:#b3bdd1;--secondary:#111722;--border:#293549;--font-sans:system-ui,sans-serif;--font-mono:ui-monospace,Menlo,monospace}
-html{background:var(--background);padding:clamp(8px,2.2vw,34px)}
+html{color-scheme:dark;background:#090e1b;padding:clamp(8px,2.2vw,32px)}
 /* /site */
 *{box-sizing:border-box}
-body{margin:0;font:14px var(--font-sans,system-ui,sans-serif);color:var(--foreground,#868e99)}
-main{max-width:1010px;margin:auto}
-#controls,.buttons,.weather,header,.bar,.key,.row,.metrics,.links{display:flex;align-items:center}
-#controls{flex-wrap:wrap;justify-content:space-between;gap:10px;padding:3px 0 12px}
-.buttons{border:1px solid var(--border,#454d58);background:var(--secondary,#191f28);padding:3px;border-radius:9px;gap:1px}
-button{color:inherit;font:inherit;background:none;border:0;cursor:pointer}
-.buttons button{color:var(--muted-foreground,#aab1c1);padding:6px 10px;font-size:12px;font-weight:500;border-radius:6px;transition:background-color .22s,color .22s}
-.buttons button[aria-pressed="true"]{background:var(--foreground,#eaeef4);color:var(--background,#111820)}
-.buttons button:hover:not([aria-pressed="true"]){background:var(--border,#303844)}
-button:focus-visible{outline:2px solid var(--ring,#62adff);outline-offset:2px}
-.weather{font-size:12px;gap:6px;font-weight:500;line-height:1.4}
-#skyLabel{color:var(--muted-foreground,#909aab)}
-#profile{--tone:#61dec4;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:var(--radius,9px);padding:16px;font:14px/1.52 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
-header{font:12px var(--font-mono,monospace);gap:6px;color:#9198a1;padding:0 0 14px}
-header b{color:#edf1f5;font-weight:600}
-header>svg{width:15px;margin-right:2px}
-#tz{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums}
-figure{position:relative;overflow:hidden;margin:0;aspect-ratio:2/1;border-radius:5px;isolation:isolate}
+body{margin:0}
+main{
+  --gold:#ffd086;--mint:#6de6cd;--ink:#0a1020;--muted:#b1c2df;--paper:#fff2d4;
+  --display:'Jersey 10',monospace;
+  --cut:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+  max-width:1060px;margin:auto;color:#edf4ff;font:500 16px/1.35 'Pixelify Sans',monospace;
+}
+.frame,.panel{position:relative;isolation:isolate;clip-path:var(--cut);background:var(--rim,#405982)}
+.frame::before,.panel::before{
+  content:"";position:absolute;inset:2px;clip-path:var(--cut);z-index:-1;
+  background:var(--fill,#141f35);box-shadow:inset 0 3px #ffffff0c,inset 0 -4px #080e1d66;
+}
+#controls,.buttons,.weather,header,.bar,.key,.row,.metrics,.links,.hint,.clock,.file,footer{display:flex;align-items:center}
+#controls{flex-wrap:wrap;justify-content:space-between;gap:10px;padding-bottom:10px}
+.buttons{gap:2px;padding:6px;--fill:#101a2f}
+button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+.buttons button,.hint,#switchView{
+  color:var(--muted);padding:6px 12px;line-height:1.25;
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);
+}
+.buttons button[aria-pressed="true"]{background:var(--gold);color:#261b2b;font-weight:700;box-shadow:inset 0 3px #fff0bd,inset 0 -3px #c97c50}
+.buttons button:hover:not([aria-pressed="true"]),.hint:hover,#switchView:hover{background:#304662;color:white}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.weather{gap:8px;font-size:15px;color:var(--paper)}
+.weather::before{content:"";width:8px;height:8px;background:var(--mint);box-shadow:0 0 0 3px #21454d;margin:3px}
+#controls:has(button:first-child[aria-pressed="false"]) .weather::before{background:var(--gold);box-shadow:0 0 0 3px #533d39}
+#skyLabel{color:var(--muted)}
+#profile{--rim:#6280a9;--fill:#1c2a44;padding:12px}
+header{padding:1px 4px 12px;gap:8px}
+.file{gap:8px;margin-right:auto;color:var(--muted)}
+.file b{font:normal 25px/1 var(--display);color:var(--paper)}
+.file svg{width:20px;color:var(--gold)}
+.hint{gap:7px;background:#111b31;box-shadow:inset 0 -3px #090f1e;color:var(--paper);padding:5px 10px 7px}
+.hint svg{width:22px;height:20px;shape-rendering:crispEdges}
+.clock{gap:9px;margin-left:10px;color:var(--muted);font-size:15px}
+#tz{font:normal 25px/1 var(--display);letter-spacing:1px;color:var(--mint);width:84px;text-align:center}
+.screen{background:#080d1b;clip-path:var(--cut);padding:4px}
+figure{position:relative;overflow:hidden;clip-path:var(--cut);margin:0;aspect-ratio:2/1;isolation:isolate}
 figure>img,figure>svg{width:100%;height:100%;position:absolute;inset:0;display:block;pointer-events:none}
 #day{opacity:0;transition:opacity .65s}
 figure.sun #day{opacity:1}
-section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.panel{padding:14px;border:1px solid #29313c;background:#111720;border-radius:7px;min-width:0}
-.kicker{font:11px var(--font-mono,monospace);font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--tone)}
-h2{margin:7px 0 3px;letter-spacing:-.5px;font-size:19px;font-weight:650}
-p{margin:0 0 10px;color:#c9d1d9;line-height:1.42;font-size:13px}
-a{color:#8ebeff;text-decoration:none;font-size:12px}
+#dogArt{left:61.895%;top:68.66%;width:13.5299%;height:auto}
+.pet{position:absolute;min-height:32px;min-width:32px;cursor:grab;-webkit-tap-highlight-color:transparent}
+.pet:active{cursor:grabbing}
+.pet:focus-visible{outline:2px dashed var(--gold);outline-offset:1px}
+#mia{left:12.2%;top:51.4%;width:10.5%;height:11.5%}
+#dobby{left:64.4%;top:69.5%;width:8.8%;height:25%}
+#speech{
+  position:absolute;left:18.5%;bottom:49.7%;pointer-events:none;display:flex;align-items:center;gap:6px;
+  background:#ffefc5;color:#2e2032;box-shadow:0 0 0 3px #211729,inset 0 -4px #e8a66e;
+  padding:4px 11px 8px;font:normal clamp(19px,3.3vw,30px)/1 var(--display);
+  --offset:-50%;opacity:0;visibility:hidden;transform:translate(var(--offset),6px) scale(.86);transform-origin:50% 100%;
+  transition:transform .24s cubic-bezier(.24,1.64,.55,1),opacity .16s,visibility .2s;
+}
+#speech[data-pet="dobby"]{--offset:0%;left:74.5%;bottom:17%;transform-origin:0 50%}
+#speech::after{content:"";position:absolute;left:calc(50% - 6px);top:100%;background:#e8a66e;width:12px;height:5px;box-shadow:0 3px #211729,-3px 0 #211729,3px 0 #211729}
+#speech[data-pet="dobby"]::after{top:calc(50% - 6px);left:-6px;width:6px;height:10px;background:#ffefc5;box-shadow:-3px 0 #211729,0 3px #211729,0 -3px #211729}
+#speech svg{width:.62em;animation:beat .96s ease-in-out infinite}
+#speech[aria-hidden="false"]{opacity:1;visibility:visible;transform:translate(var(--offset),0) scale(1)}
+@keyframes beat{0%,50%,100%{transform:scale(1)}15%,35%{transform:scale(1.2)}}
+section{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.panel{--rim:#415878;--fill:#101a2d;padding:16px 18px 18px;min-width:0}
+.kicker,.bar strong{font:normal 24px/1 var(--display);color:var(--mint)}
+.kicker::first-letter{color:var(--gold)}
+h2{margin:10px 0 4px;font:normal 32px/1 var(--display);color:var(--paper)}
+p{margin:0 0 12px;color:#ccdaef}
+a,#switchView{color:#91ccff;text-decoration:none;font-size:15px}
 a:hover{text-decoration:underline}
-.links{gap:14px;flex-wrap:wrap}
-.metrics{gap:8px;margin:13px 0 7px;justify-content:space-between}
+.links{gap:16px;flex-wrap:wrap}
+.metrics{gap:8px;margin:12px 0 6px;justify-content:space-between}
 .metrics b,.metrics small{display:block}
-.metrics b{font:600 21px var(--font-mono,monospace);color:#f0f6fc;letter-spacing:-1.4px}
-.metrics small,.caption,.key,#selected{font:10px var(--font-mono,monospace);color:#a1afbf}
-#history{display:flex;gap:3px;height:34px;align-items:flex-end;margin:10px 0 5px}
-#history i{background:var(--tone);display:block;flex:1;border-radius:1px 1px 0 0}
+.metrics b{font:normal 36px/.95 var(--display);color:var(--paper)}
+.metrics small,.caption,.key,#selected,#calendarKind,footer{font-size:14px;color:var(--muted)}
+#history{display:flex;gap:4px;height:40px;align-items:flex-end;margin:10px 0 5px}
+#history i{background:var(--mint);display:block;flex:1;box-shadow:inset 0 3px #ccfff14d}
 #calendar{grid-column:1/-1}
-.bar,.row{justify-content:space-between;gap:8px;flex-wrap:wrap}
-.bar strong{font-size:14px;letter-spacing:-.15px}
-.bar small{font-size:11px;color:#a1afbf}
-#switchView{font-size:12px;color:#8ebeff;padding:2px 0}
-#switchView:hover{text-decoration:underline}
-#calendarKind{font-size:11px;color:#a1afbf}
-#total{color:#f0f6fc}
+.bar,.row{justify-content:space-between;gap:6px;flex-wrap:wrap}
+#switchView{background:#1f304c;padding:6px 10px}
+#total{color:var(--paper)}
 #heatmap{display:block;width:100%;margin:10px 0 8px;overflow:visible;touch-action:pan-y}
 #heatmap rect{cursor:pointer;outline:none}
-#heatmap rect:hover,#heatmap rect:focus-visible,#heatmap rect.chosen{stroke:#fff;stroke-width:1.6}
+#heatmap rect:hover,#heatmap rect:focus-visible,#heatmap rect.chosen{stroke:var(--paper);stroke-width:1.6}
 .key{gap:3px}
 .key span{margin:0 3px}
-.key i{width:10px;height:10px;border-radius:2px}
-#selected{font-size:11px;color:#e2e8f1}
-footer{display:flex;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;padding-top:9px;font-size:11px;color:var(--muted-foreground,#8a94a2)}
+.key i{width:10px;height:10px}
+#selected{color:#e5eeff}
+footer{justify-content:space-between;gap:6px 10px;flex-wrap:wrap;padding:10px 4px 0}
 footer a{color:inherit;font-size:inherit}
-@media(max-width:630px){
- #switchView{font-size:11px}.bar strong{font-size:13px}
- #controls{gap:7px;justify-content:center}.buttons{width:100%}.buttons button{flex:1;padding:7px 4px}
- .weather{order:-1}
- section{grid-template-columns:1fr;gap:8px;margin-top:8px}
- #profile{padding:10px}header{padding:2px 0 10px;font-size:11px}.panel{padding:12px}
- .metrics{justify-content:flex-start;gap:24px}#tz{font-size:10px}.bar small{width:100%}
- #calendar{padding:12px 9px}.bar{gap:1px}
- .key i{width:8px;height:8px}.key,#selected{font-size:10px}
- .key{gap:2px}
+@media(max-width:700px){
+  #controls{justify-content:center;gap:8px}.buttons{width:100%}.buttons button{flex:1;padding:7px 2px;font-size:15px}
+  .weather{order:-1;font-size:14px}
+  #profile{padding:8px}header{gap:5px;padding:2px 4px 9px}.file span{display:none}
+  .clock{margin-left:4px}.hint{padding:5px 7px 7px}
+  section{grid-template-columns:1fr;gap:8px;margin-top:8px}
+  .panel{padding:14px}.metrics{justify-content:flex-start;gap:7%}
+  .bar{gap:5px}.bar strong{font-size:22px}
+  #switchView{font-size:14px}.key i{width:8px;height:8px}
+  .key,#selected,#calendarKind,footer{font-size:13px}
+  #speech{padding:2px 7px 5px;gap:4px;box-shadow:0 0 0 2px #211729,inset 0 -3px #e8a66e}
+  #speech[data-pet="dobby"]{padding-inline:4px}
 }
-#mia{position:absolute;left:12.2%;top:51.4%;width:10.5%;height:11.5%;padding:0;z-index:2;min-height:30px;cursor:grab;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:28px}
-#mia:active{cursor:grabbing}
-#mia:focus-visible{outline:2px dashed #ffd689;outline-offset:1px}
-#speech{position:absolute;left:19.6%;bottom:48.7%;pointer-events:none;display:flex;justify-content:center;align-items:center;gap:6px;isolation:isolate;color:#332337;background:#ffefc5;box-shadow:0 0 0 2px #231729,0 4px 0 1px #231729,inset 0 -3px #edb67d;padding:6px 10px 8px;font:700 clamp(11px,1.8vw,16px)/1.1 ui-monospace,Menlo,monospace;opacity:0;visibility:hidden;transform-origin:13px 100%;transform:translateY(5px) scale(.86);transition:transform .24s cubic-bezier(.24,1.64,.55,1),opacity .16s,visibility .2s}
-#speech::after{content:"";position:absolute;width:9px;height:9px;background:#edb67d;transform:rotate(45deg);box-shadow:2px 2px #251528;bottom:-4px;left:12px;z-index:-1}
-#speech svg{width:14px;height:14px}
-figure.purr #speech{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
-figure.purr #speech svg{animation:beat .96s ease-in-out infinite}
-@keyframes beat{0%,50%,100%{transform:scale(1)}15%,35%{transform:scale(1.2)}}
-#miaHint{display:flex;align-items:center;gap:6px;font-weight:600;color:#e9be92;padding:2px 6px;line-height:1.4;border-radius:5px;background:#241f20;font-size:11px}
-#miaHint svg{width:13px;height:13px}
-header #miaHint{margin-left:auto}
-header #tz{margin-left:6px}
-@media(max-width:440px){header #tz{font-size:9px;margin-left:2px}header #miaHint{padding:2px 4px;font-size:10px}#speech{bottom:50.5%;padding:5px 7px 7px}#speech svg{width:11px;height:11px}}
-@media(max-width:358px){#tz{display:none}}
+@media(max-width:510px){
+  .clock span,.file svg{display:none}.file b{font-size:22px}
+  #tz{font-size:22px;width:72px}.hint{font-size:14px;gap:4px}.hint svg{width:18px}
+  .metrics{justify-content:space-between;gap:4px}.metrics small{font-size:13px}
+}
+@media(max-width:370px){
+  .buttons button,.metrics small{font-size:12px}.hint svg{display:none}
+  .clock{margin:0}#tz{font-size:20px;width:65px}.hint{padding:6px}
+  #speech[data-pet="dobby"]{font-size:17px}
+}
 </style>
 </head>
 <body>
 <main>
 <div id="controls">
-<div class="buttons" role="group" aria-label="Manzarayı dene">
+<div class="buttons frame" role="group" aria-label="Manzarayı dene">
 <button aria-pressed="true">Canlı</button><button aria-pressed="false">Gündüz</button><button aria-pressed="false">Gece</button><button aria-pressed="false">Yağmur</button><button aria-pressed="false">Kar</button>
 </div>
 <div class="weather" aria-live="polite">İstanbul <span id="skyLabel"></span></div>
 </div>
-<article id="profile" lang="en">
-<header><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M8 4C6 2 3 2 1 2.5v10c2-.5 5-.5 7 1 2-1.5 5-1.5 7-1v-10C13 2 10 2 8 4v9.5"/></svg><b>mertdlkr</b> / ReadMe.md <button id="miaHint" type="button" lang="tr" aria-label="Mia'yı sev"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="2" cy="6" r="1.65"/><circle cx="6" cy="3" r="1.85"/><circle cx="10.5" cy="3" r="1.85"/><circle cx="14" cy="6" r="1.65"/><path d="M3 12c0-2 3-6 5-6s5 4 5 6-2 3-5 2c-3 1-5 0-5-2Z"/></svg>Mia</button><span id="tz"></span></header>
-<figure role="group" aria-label="Developer coding by the Bosphorus, sleepy tabby and a cup of coffee">
+<article id="profile" class="frame" lang="en">
+<header>
+<div class="file"><svg aria-hidden="true" viewBox="0 0 10 8" fill="currentColor"><path d="M0 0h2v2H0zm2 2h2v1H2zm2 1h2v2H4zM2 5h2v1H2zM0 6h2v2H0zm5 1h5v1H5z"/></svg><b>mertdlkr</b><span>/ ReadMe.md</span></div>
+<button class="hint" id="miaHint" type="button" lang="tr" aria-label="Mia’yı sev" aria-controls="speech"><svg viewBox="0 0 13 11" aria-hidden="true">
+<path fill="#cf9364" d="M1 0h2v1h1v1h5V1h1V0h2v4h1v5h-2v1H9v1H4v-1H2V9H0V4h1Z"/>
+<path fill="#774945" d="M4 2h1v2H4zm2 0h1v3H6zm2 0h1v2H8zM0 5h2v1H0zm11 0h2v1h-2Z"/>
+<path fill="#ffe5b3" d="M3 8h7v2H8v1H5v-1H3Z"/><path fill="#211932" d="M3 5h1v2H3zm6 0h1v2H9zM6 8h1v1H6Z"/>
+</svg>Mia</button>
+<button class="hint" id="dobbyHint" type="button" lang="tr" aria-label="Dobby’yi sev" aria-controls="speech"><svg viewBox="0 0 15 12" aria-hidden="true">
+<path fill="#fff6e3" d="M4 0h7v1h2v1h2v4h-3v4h-2v1H5v-1H3V6H1V2h2V1h1Z"/>
+<path fill="#bc6937" d="M4 0h3v7H5v1H3V6H0V2h2V1h2Z"/><path fill="#703331" d="M0 2h3v4H0Z"/><path fill="#b1c7dd" d="M12 2h3v4h-3Z"/>
+<path fill="#211932" d="M4 4h1v2H4zm6 0h1v2h-1zM6 7h3v1H8v1H7V8H6Z"/><path fill="#ff918b" d="M7 10h2v2H7Z"/>
+</svg>Dobby</button>
+<div class="clock" lang="tr"><span>İstanbul</span><time id="tz" title="İstanbul saati"></time></div>
+</header>
+<div class="screen">
+<figure role="group" aria-label="Developer coding by the Bosphorus with Mia the tabby and Dobby the Jack Russell">
 <img id="night" src="__NIGHT__" alt=""><img id="day" src="__DAY__" alt="">
 __SVG__
-<button type="button" id="mia" aria-label="Mia’yı sev" lang="tr" aria-controls="speech"></button>
-<div id="speech" lang="tr" aria-live="polite" aria-hidden="true">Miyav! <svg viewBox="0 0 11 9" aria-hidden="true"><path fill="#d14d5d" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1Z"/><path fill="#ffaaa3" d="M2 1h2v1H2z"/></svg></div>
+<img id="dogArt" src="dobby.png" alt="">
+<button type="button" class="pet" id="mia" aria-label="Mia’yı sev" lang="tr" aria-controls="speech"></button>
+<button type="button" class="pet" id="dobby" aria-label="Dobby’yi sev" lang="tr" aria-controls="speech"></button>
+<div id="speech" lang="tr" aria-live="polite" aria-hidden="true"><span id="petName"></span><svg viewBox="0 0 11 9" aria-hidden="true"><path fill="#d14d5d" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1Z"/><path fill="#ffaaa3" d="M2 1h2v1H2z"/></svg></div>
 </figure>
+</div>
 <section>
 <div class="panel">
 <div class="kicker">&gt; GitHub Activity</div>

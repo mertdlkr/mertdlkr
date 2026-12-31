@@ -88,7 +88,7 @@
  <!-- Plumes rise independently and overlap, so steam never stops. -->
  <g id="steam"></g>
  <g id="clockface" transform="translate(1418 91)">
-   <circle fill="#f1dcc2" r="42"/>
+   <circle fill="#e9cbb2" r="46"/>
    <path stroke="#271e26" stroke-width="5" stroke-linecap="round" d="M0 3V-29" id="hours"/>
    <path stroke="#271e26" stroke-width="4" stroke-linecap="round" d="M0 5V-38" id="minutes"/>
    <path stroke="#c05d35" stroke-width="2.7" d="M0 9V-40" id="seconds"/>
