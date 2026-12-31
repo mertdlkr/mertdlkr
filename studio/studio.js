@@ -1,0 +1,152 @@
+const $=id=>document.getElementById(id);
+function domSVG(parent,tag,attrs){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+  parent.appendChild(e);return e;
+}
+let live=snapshot.weather, mode=0,lastScene='',lastRefresh=0;
+const nowTR=()=>new Date(Date.now()+10800000).toISOString();
+const niceTime=s=>s?.slice(11,16)||'';
+function clock(){
+  const time=nowTR(),h=+time.slice(11,13),m=+time.slice(14,16),s=+time.slice(17,19);
+  for (const [id,angle] of [['hours',(h%12+m/60)*30],['minutes',(m+s/60)*6],['seconds',s*6]])$(id).setAttribute('transform','rotate('+angle+')');
+  $('tz').textContent='İstanbul · '+time.slice(11,19);
+}
+function weather(){
+  const time=nowTR(),date=time.slice(0,10),daily=live.daily,c=live.current;
+  const index=Math.max(0,daily.time.indexOf(date)),rise=niceTime(daily.sunrise[index]),set=niceTime(daily.sunset[index]);
+  const minute=niceTime(time),day=mode===0?minute>=rise&&minute<set:mode===1||mode===4;
+  const sky=conditions(c,mode);
+  const {label}=sky;
+  const age=(Date.parse(time)-Date.parse(c.time+'Z'))/60000;
+  $('skyLabel').textContent=mode===0?'· '+Number(c.temperature_2m).toLocaleString('tr-TR')+' °C · '+label+(age>50?' · son veri':''):'· '+label+' · Örnek';
+  $('source').textContent='Open-Meteo · '+niceTime(c.time)+'   ↑ '+rise+'   ↓ '+set;
+  const key=[day,c.weather_code,c.cloud_cover,mode].join('/');
+  if(key===lastScene)return;
+  lastScene=key;
+  document.querySelector('figure').classList.toggle('sun',day);
+  const [top,bottom]=skyColors(day);
+  $('room').style.setProperty('--skyTop',top);
+  $('room').style.setProperty('--skyBottom',bottom);
+  $('weather').innerHTML=outside(day,sky);
+}
+for(const [i,b] of [...document.querySelectorAll('.buttons button')].entries()){
+  b.onclick=()=>{mode=i;document.querySelectorAll('.buttons button').forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)));weather()};
+}
+const colors=['#222b36','#0e4429','#006d32','#26a641','#39d353'];
+let data,selection='',stamp='',compact=false;
+const grid=$('heatmap');
+function scrub(e){
+ if(!e.isPrimary||!e.buttons||e.pointerType==='mouse')return;
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(grid.getScreenCTM().inverse());
+ const col=Math.floor((pt.x-(compact?0:34))/12);
+ const row=Math.floor((pt.y-(compact?25:19))/12);
+ const n=col*7+row-new Date(data.start+'T00:00:00Z').getUTCDay();
+ if(row>=0&&row<7&&n>=0&&n<365)grid.querySelectorAll('rect')[n].dispatchEvent(new Event('click'))
+}
+grid.addEventListener('pointerdown',scrub);
+grid.addEventListener('pointermove',scrub);
+let showShared=false;
+$('switchView').onclick=()=>{showShared=!showShared;buildGrid()};
+function buildGrid(){
+ const commits=data.kind==='commits'&&!showShared;
+ const days=commits?data.counts:data.shared;
+ $('total').textContent=days.reduce((a,b)=>a+b,0).toLocaleString('en-US');
+ $('calendarTitle').textContent=commits?'commits in the last year':'contributions in the last year';
+ $('calendarKind').textContent=commits?'Public & private · Accessible default branches':'GitHub activity · Includes shared private contributions';
+ $('switchView').hidden=data.kind!=='commits';
+ $('switchView').textContent=commits?'All contributions ⇄':'Commits ⇄';
+ $('heatmap').setAttribute('aria-label',commits?'Daily commits':'Daily GitHub contributions');
+ const el=$('heatmap');el.replaceChildren();
+ compact=el.getBoundingClientRect().width<480;
+ const epoch=Date.parse(data.start+'T00:00:00Z'),offset=new Date(epoch).getUTCDay(),width=Math.ceil((offset+days.length)/7)*12;
+ const pad=compact?0:34,top=compact?25:19;
+ el.setAttribute('viewBox','0 0 '+(width+pad)+' '+(top+85));
+ const text=(x,y,s)=>{const a=domSVG(el,'text',{x,y,fill:'#a1afbf','font-size':compact?17:11,'font-family':'system-ui'});a.textContent=s};
+ if(!compact)['Mon','Wed','Fri'].forEach((s,i)=>text(0,top+20+24*i,s));
+ let last=-100,picked=null;
+ days.forEach((count,i)=>{
+   const d=new Date(epoch+86400000*i),x=pad+Math.floor((offset+i)/7)*12,y=top+d.getUTCDay()*12;
+   if((d.getUTCDate()===1||i===0)&&x-last>(compact?68:37)&&x<pad+width-22){
+    text(x,compact?17:12,d.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'}));last=x
+   }
+   const unit=commits?'commit':'contribution';
+   const label=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · '+count+' '+unit+(count===1?'':'s');
+   const index=count===0?0:count<6?1:count<16?2:count<35?3:4;
+   const r=domSVG(el,'rect',{x,y,width:10,height:10,rx:2,fill:colors[index],'aria-label':label,role:'button',tabindex:-1});
+   const key=d.toISOString().slice(0,10);
+   function pick(){if(picked){picked.classList.remove('chosen');picked.tabIndex=-1}picked=r;selection=key;r.classList.add('chosen');r.tabIndex=0;$('selected').textContent=label}
+   r.addEventListener('pointerenter',pick);r.addEventListener('click',pick);r.addEventListener('focus',pick);
+   r.onkeydown=e=>{const dx={ArrowLeft:-7,ArrowRight:7,ArrowUp:-1,ArrowDown:1}[e.key];if(dx){e.preventDefault();el.querySelectorAll('rect')[i+dx]?.focus()}};
+   if(key===selection||(!picked&&i===days.length-1))pick();
+ });
+}
+function update(s){
+ if(s.weather.current.time>live.current.time){live=s.weather;weather()}
+ if(stamp===s.updated)return;
+ if(data&&selection===data.end)selection='';
+ data=s.activity;stamp=s.updated;
+ for(const k of ['contributions','active','publicRepos'])$(k).textContent=data[k].toLocaleString('en-US');
+ $('history').replaceChildren();
+ const max=Math.max(1,...data.weekly);
+ for(const n of data.weekly){
+  const bar=document.createElement('i');bar.style.height=Math.max(3,n*100/max)+'%';bar.style.opacity=.45+.55*n/max;bar.title=n+' contributions';$('history').appendChild(bar)
+ }
+ $('stamp').textContent='GitHub · '+stamp.slice(0,10).split('-').reverse().join('.')+' '+niceTime(stamp);
+ if(s.weather.current.time>=live.current.time)live=s.weather;
+ buildGrid();weather();
+}
+for(const color of colors){const square=document.createElement('i');square.style.background=color;const key=document.querySelector('.key');key.insertBefore(square,key.lastElementChild)}
+new ResizeObserver(()=>{if(data&&($('heatmap').getBoundingClientRect().width<480)!==compact)buildGrid()}).observe($('heatmap'));
+async function syncStats(){
+  if(!/^https?:$/.test(location.protocol))return;
+  try{
+    const res=await fetch('./snapshot.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    if(!res.ok)return;
+    const next=await res.json();
+    if(next.updated>stamp)update(next);
+  }catch{}
+}
+async function syncWeather(){
+ if(Date.now()-lastRefresh<60000)return;
+ lastRefresh=Date.now();
+ try{
+  const w=await fetch(weatherUrl,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)}).then(r=>r.json());
+  if(w.current.time>=live.current.time&&w.daily?.sunrise?.length){live=w;weather()}
+ }catch{}
+}
+clock();update(snapshot);
+setInterval(clock,1000);setInterval(weather,30000);
+setInterval(syncStats,300000);setInterval(syncWeather,900000);
+if(Date.parse(nowTR())-Date.parse(live.current.time+'Z')>900000)syncWeather();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncStats();syncWeather();clock();weather()}});
+
+function greetMia(){
+  const cat=$('mia'),scene=cat.closest('figure'),speech=$('speech');
+  let timeout,hover=false;
+  function show(){
+    clearTimeout(timeout);
+    scene.classList.add('purr');
+    speech.setAttribute('aria-hidden','false');
+  }
+  function hide(wait){
+    clearTimeout(timeout);
+    timeout=setTimeout(()=>{
+      if(!hover){
+        scene.classList.remove('purr');
+        speech.setAttribute('aria-hidden','true');
+      }
+    },wait);
+  }
+  const pet=()=>{show();hide(2600)};
+  cat.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='touch'){hover=true;show()}
+  });
+  cat.addEventListener('pointerleave',()=>{hover=false;hide(900)});
+  cat.addEventListener('focus',show);
+  cat.addEventListener('blur',()=>hide(0));
+  cat.addEventListener('click',pet);
+  $('miaHint').addEventListener('click',pet);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hover=false;hide(0)}});
+}
+greetMia();

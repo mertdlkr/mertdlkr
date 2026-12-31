@@ -1,0 +1,61 @@
+name: Istanbul studio
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["studio/**", ".github/workflows/studio.yml"]
+
+permissions: {}
+concurrency:
+  group: studio-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'mertdlkr/mertdlkr' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read Istanbul weather
+        run: python3 studio/weather.py
+      - name: Aggregate daily GitHub activity
+        env:
+          PROFILE_HISTORY: ${{ secrets.PROFILE_HISTORY }}
+          PROFILE_READ: ${{ secrets.PROFILE_READ }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -n "$PROFILE_READ" ]]; then
+            if GH_TOKEN="$PROFILE_READ" python3 studio/activity.py; then
+              exit 0
+            fi
+            echo "::warning::Commit counts unavailable. Showing the shared contribution calendar."
+          fi
+          python3 studio/activity.py --contributions
+      - name: Render the interactive studio and the standalone image
+        run: |
+          node --check studio/studio.js
+          node studio/publish.cjs _site
+          python3 -c "from xml.etree import ElementTree; ElementTree.parse('_site/office.svg')"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

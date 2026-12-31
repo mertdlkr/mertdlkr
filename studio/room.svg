@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 887" width="1774" height="887" aria-hidden="true" id="room">
+ <defs>
+  <clipPath id="glass">
+   <path d="M0 0H7V15H0ZM13 0H28V15H13ZM70 0H196V15H70ZM214 0H311V15H214ZM329 0H414V15H329ZM433 0H552V15H433ZM0 46H28V114H0ZM0 119H27V194H0ZM0 202H27V276H0ZM0 282H27V402H0ZM0 409H27V485H0ZM70 46H311V459L280 460 258 469 238 487 227 504H134L114 485 100 495 70 504ZM329 46H552V364L540 369V445L535 449 532 485 467 503H396L389 485 393 468 384 467 370 479 350 477 331 464 329 464Z"/>
+  </clipPath>
+  <linearGradient id="overcast" x2="0" y2="1">
+   <stop stop-color="var(--skyTop,#151c37)"/><stop offset=".64" stop-color="var(--skyBottom,#304672)"/><stop offset="1" stop-color="var(--skyBottom,#304672)" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  <path id="outline" d="M670 113H1228V119H1236V129H1243V228H1236V238H1228V244H670V238H660V228H653V129H660V119H670Z" pathLength="1000"/>
+  <g id="leaf" shape-rendering="crispEdges">
+   <path fill="#101725" d="M0 0h14v4h8v5h6v12h-4v8H12v-4H5v-7H0Z"/>
+   <path fill="currentColor" d="M4 4h10v4h7v5h3v8h-5v4h-6v-4H8v-6H4Z"/>
+   <path fill="#f6de55" opacity=".48" d="M5 4h9v4h6v5h-9v-4H5Z"/>
+   <path fill="#162935" opacity=".55" d="M8 14h8v5h8v5H13v-4H8Z"/>
+  </g>
+  <g id="vine">
+    <path d="M0 0v22h-6v26h-6v25h7v20" fill="none" stroke="#121828" stroke-width="8"/>
+    <use href="#leaf" transform="translate(0 12) scale(-.98 1)" color="#628b42"/>
+    <use href="#leaf" transform="translate(-3 22)" color="#9ead39"/>
+    <use href="#leaf" transform="translate(-8 40) scale(-.93 1)" color="#719331"/>
+    <use href="#leaf" transform="translate(-9 51) scale(.8 .87)" color="#598634"/>
+    <use href="#leaf" transform="translate(-8 74) scale(-.8 .8)" color="#829134"/>
+    <use href="#leaf" transform="translate(-7 86) scale(.7 .83)" color="#a7b62b"/>
+  </g>
+ </defs>
+ <g clip-path="url(#glass)">
+  <g id="weather"></g>
+  <g id="water" stroke="#ffecb4" stroke-width="3"></g>
+ </g>
+ <!-- The actual pivot, cords, planter and foliage form a pendulum. -->
+ <g transform="translate(154 -6)">
+  <g>
+   <animateTransform attributeName="transform" type="rotate" values="-5;5;-5" keyTimes="0;.5;1" calcMode="spline" keySplines=".44 0 .56 1;.44 0 .56 1" dur="5.6s" repeatCount="indefinite"/>
+   <g stroke-linejoin="round" fill="none">
+    <path d="M-55 146 0 0 55 146M0 0V143" stroke="#111124" stroke-width="13"/>
+    <path d="M-55 146 0 0 55 146M0 0V143" stroke="#bb7540" stroke-width="6"/>
+    <path d="M-52 140 0 1 53 141" stroke="#ffbd67" stroke-width="2.4"/>
+   </g>
+   <g shape-rendering="crispEdges">
+    <path d="M-61 135H61V155H52V171H45V187H36V199H26V205H-26V199H-36V187H-45V171H-52V155H-61Z" fill="#101426"/>
+    <path d="M-46 152H46V171H39V184H31V192H22V199H-22V192H-31V184H-39V171H-46Z" fill="#9e482a"/>
+    <path d="M-44 152H22V187H-12V193H-27V184H-36V170H-44Z" fill="#dc793b"/>
+    <path fill="#f9a246" d="M-57 141H56V150H-57ZM-36 160H-25V174H-36ZM-26 175H-9V181H-26Z"/>
+    <path fill="#52293c" d="M-38 166H-17V171H-38ZM-16 155H2V161H-16ZM6 180H32V186H6ZM-21 185H-6V191H-21Z"/>
+    <path fill="#223522" stroke="#11182a" stroke-width="7" d="M-76 151V124H-61V108H-45V93H-27V83H-4V97H17V86H38V102H58V118H70V154Z"/>
+    <use href="#vine" transform="translate(-59 131)"/>
+    <use href="#vine" transform="translate(57 130) scale(-.84 .78)"/>
+    <use href="#leaf" transform="translate(-58 116) scale(-1 .94)" color="#819932"/>
+    <use href="#leaf" transform="translate(-60 105) scale(1.2 1.2)" color="#739938"/>
+    <use href="#leaf" transform="translate(-19 88) scale(-1.24 1.11)" color="#abc637"/>
+    <use href="#leaf" transform="translate(1 98) scale(-.96 .8)" color="#598f47"/>
+    <use href="#leaf" transform="translate(5 88)" color="#8cbb3c"/>
+    <use href="#leaf" transform="translate(28 103) scale(1.15 .98)" color="#8d9335"/>
+    <use href="#leaf" transform="translate(32 111) scale(-1.11 1)" color="#789d37"/>
+    <use href="#leaf" transform="translate(-39 114)" color="#9da932"/>
+    <use href="#leaf" transform="translate(0 113) scale(-.93 1)" color="#557934"/>
+    <use href="#leaf" transform="translate(-43 127) scale(1.1 1)" color="#798b2b"/>
+    <use href="#leaf" transform="translate(7 119)" color="#527734"/>
+    <use href="#leaf" transform="translate(45 128)" color="#a8b83b"/>
+    <use href="#leaf" transform="translate(-38 136) scale(-.9 1)" color="#6f9930"/>
+    <use href="#leaf" transform="translate(4 132) scale(-1 1.1)" color="#889e2e"/>
+    <use href="#leaf" transform="translate(32 137) scale(-.85 1)" color="#b0b933"/>
+   </g>
+  </g>
+ </g>
+ <!-- Screen light, server activity, monitor cursor -->
+ <g id="rack"></g>
+ <g id="fans"></g>
+ <rect x="1013" y="456" height="4" width="44" fill="#f3ad66">
+  <animate attributeName="width" values="13;28;35;47;59;72;91;91;91;17;13" dur="5.6s" calcMode="discrete" repeatCount="indefinite"/>
+ </rect>
+ <rect x="1029" y="452" width="5" height="10" fill="#fff4c2">
+  <animate attributeName="x" values="1029;1044;1051;1063;1075;1088;1107;1107;1107;1033;1029" dur="5.6s" calcMode="discrete" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values="1;0" dur=".95s" calcMode="discrete" repeatCount="indefinite"/>
+ </rect>
+ <g fill="none" stroke="#ffb247">
+  <use href="#outline" stroke-width="13" filter="url(#glow)" opacity=".32">
+   <animate attributeName="opacity" values=".32;.67;.32" dur="4.8s" repeatCount="indefinite"/>
+  </use>
+  <use href="#outline" stroke-dasharray="44 456" stroke-width="12" stroke="#ffc351" filter="url(#glow)">
+   <animate attributeName="stroke-dashoffset" from="0" to="-1000" dur="9s" repeatCount="indefinite"/>
+  </use>
+  <use href="#outline" stroke-dasharray="32 468" stroke-width="6" stroke="#fffde2">
+   <animate attributeName="stroke-dashoffset" from="0" to="-1000" dur="9s" repeatCount="indefinite"/>
+  </use>
+ </g>
+ <!-- Plumes rise independently and overlap, so steam never stops. -->
+ <g id="steam"></g>
+ <g id="clockface" transform="translate(1418 91)">
+   <circle fill="#f1dcc2" r="42"/>
+   <path stroke="#271e26" stroke-width="5" stroke-linecap="round" d="M0 3V-29" id="hours"/>
+   <path stroke="#271e26" stroke-width="4" stroke-linecap="round" d="M0 5V-38" id="minutes"/>
+   <path stroke="#c05d35" stroke-width="2.7" d="M0 9V-40" id="seconds"/>
+   <circle fill="#221927" r="5"/>
+ </g>
+</svg>
