@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300" viewBox="0 0 1080 300" role="img" aria-labelledby="title description">
+  <title id="title">Mert Ali Dalkır · Mobile developer and studio founder</title>
+  <desc id="description">A ferry passes the Maiden’s Tower on the Bosphorus at dusk in Istanbul.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0c1531"/>
+      <stop offset=".4" stop-color="#32336a"/>
+      <stop offset=".65" stop-color="#986196"/>
+      <stop offset=".86" stop-color="#fc9586"/>
+      <stop offset="1" stop-color="#ffd09c"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#675584"/>
+      <stop offset=".3" stop-color="#373e71"/>
+      <stop offset="1" stop-color="#141e3b"/>
+    </linearGradient>
+    <linearGradient id="night">
+      <stop stop-color="#0a1325"/>
+      <stop offset=".3" stop-color="#0b142a" stop-opacity=".97"/>
+      <stop offset=".48" stop-color="#0e1630" stop-opacity=".84"/>
+      <stop offset=".69" stop-color="#181831" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#131932" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fee5b5" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#f7c6ed" stop-opacity="0"/>
+    </radialGradient>
+    <path id="glint" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/>
+    <g id="town">
+      <path d="M0 0v-11h9v4h5v-9h12v6h6v-11h7v-4h4v4h5v7h7v-4h10v10h5v-6h8v4h3v-12h6v-5h2v5h7v7h9v3h9v-5h7v11h7v-6h7v-7h12v7h4v5h6v-7h12v14Z"/>
+      <path stroke="#ffd999" stroke-width="1.7" d="M3-7h3m11-3h5m14-7h2m3 0h3m-7 5h2m18-2h3m25-3h3m2 0h2m-7 6h2m15 3h2m3 0h3m6-5h3m19-2h6m-5 5h2m20 1h4"/>
+    </g>
+    <g id="bridge-tower">
+      <path d="M-7 0-5-91h3l-1 91Zm10 0L2-91h3L7 0Z"/>
+      <path stroke="#31274d" stroke-width="3" d="M-4-86h9m-10 39H5m-10 12H5"/>
+      <path stroke="#ffad9f" stroke-width="1" d="M-7-1l2-88m8 0 1 88"/>
+      <circle cy="-92" r="1.6" fill="#ff685e"/>
+    </g>
+    <clipPath id="frame"><rect width="1080" height="300" rx="18"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h1080v234H0z"/>
+    <circle cx="938" cy="68" r="77" fill="url(#halo)"/>
+    <path fill="#fff2ce" d="M948 41a27 27 0 1 0 20 33 25 25 0 0 1-20-33Z"/>
+    <g fill="#fff4d7">
+      <path stroke="#ffe8e2" stroke-linecap="round" stroke-width="2" d="M35 96h0m114-70h0m146 12h0m136 34h0m47-46h0m48 98h0m8-61h0m51-25h0m15 52h0m29 23h0m14-51h0m21-28h0m44 69h0m47-58h0m21 39h0m59-14h0m40-36h0m2 80h0m39-20h0m67-55h0m20 77h0m32-60h0"/>
+      <g opacity=".75">
+        <use href="#glint" x="700" y="58"/><use href="#glint" x="547" y="112"/>
+        <use href="#glint" x="994" y="78"/><use href="#glint" x="872" y="93"/>
+        <animate attributeName="opacity" values=".75;.32;1;.75" dur="5s" repeatCount="indefinite"/>
+      </g>
+    </g>
+    <g fill="#ffc3a7" opacity=".32">
+      <path d="M634 118h68l15-4h26l13-4h53l-20 5h-42l-20 5h-93Zm252 11h53l8-3h64l-32 4h-93Z"/>
+      <path d="M537 148h95l-21 3h-63zm452-41h48l22-5h21v5h-48l-9 2h-34Z"/>
+    </g>
+    <path fill="#905880" d="m428 183 68-11 79 10 42 13 50 3 29-9 41 5 38-11 58 6 33-6 31 3 62-10 87 12 34-10v55H428Z"/>
+    <path fill="#634677" d="m363 212 104-32 55 10 46-4 54 16 87-2 63-10 86 12 36-8 43-3 78 7 65-9v44H363Z"/>
+
+    <!-- The suspension bridge -->
+    <g fill="none" stroke="#392e59">
+      <path stroke-width="1.8" d="M510 202Q610 189 666 135Q802 237 1004 112Q1040 150 1100 163"/>
+      <path d="M586 183v13m20-22v21m20-31v30m20-44v43m40-44v42m20-32v31m20-23v22m20-16v15m20-11v10m20-8v7m20-7v6m20-7v6m20-9v8m20-12v11m20-16v15m20-21v20m20-27v26m20-35v34m20-43v42m20-51v50m40-48v46m20-31v30m20-20v19" opacity=".8"/>
+      <path stroke-width="5" d="M496 201 1090 172"/>
+      <path stroke="#ffd298" stroke-dasharray="3 6" stroke-width="1.8" d="M496 199 1090 170"/>
+    </g>
+    <g fill="#31274d">
+      <use href="#bridge-tower" x="666" y="224"/>
+      <use href="#bridge-tower" transform="translate(1004 223) scale(1.21)"/>
+    </g>
+    <g fill="#39355e">
+      <use href="#town" transform="translate(430 212) scale(1 .8)"/>
+      <use href="#town" transform="translate(599 220) scale(1 .75)"/>
+      <use href="#town" transform="translate(768 217) scale(1 .75)"/>
+      <use href="#town" transform="translate(937 211) scale(1 .71)"/>
+      <path d="M409 204 589 211 708 218 1080 206v28H409Z"/>
+    </g>
+    <g fill="#191f40">
+      <use href="#town" transform="translate(367 234) scale(1.18 1.32)"/>
+      <use href="#town" x="566" y="234"/>
+      <use href="#town" transform="translate(735 234) scale(1.12 .75)"/>
+      <use href="#town" transform="translate(924 234) scale(1.1 1.13)"/>
+    </g>
+    <path fill="url(#sea)" d="M0 233h1080v67H0z"/>
+    <path fill="url(#night)" d="M0 0h1080v300H0z"/>
+    <!-- Reflected light on the strait -->
+    <g fill="none" stroke-linecap="round">
+      <path stroke="#bd91bc" opacity=".4" d="M403 246h20m32 10h55m50-14h85m29 25h71m15-29h47m-350 41h11m50-16h64m-45 29h61m127-10h35m77-22h63m73-20h93m-77 21h45m-36 24h60M613 286h38m216-12h17"/>
+      <path stroke="#ffb48e" stroke-width="2" opacity=".73" d="M932 235h18m-14 3h22m-33 4h21m-4 4h16m-29 6h12m1 5h24m-43 5h17m-3 6h10m-6 6h11m-25 8h16m-261-46h7m-11 3h5m-7 5h10m345-7h9m-6 6h12">
+        <animate attributeName="opacity" values=".73;.38;.73" dur="3.7s" repeatCount="indefinite"/>
+      </path>
+      <path stroke="#ffc77e" stroke-width="2" d="M805 252h20m3 0h18m-14 4h7m-25 4h14m-10 6h18m-6 6h6m-20 10h16m-12 7h5" opacity=".68"/>
+      <path stroke="#0e1730" stroke-width="3" opacity=".65" d="M406 267h27m22-22h23m-209 37h78m8 0h31m125 2h37m56-14h22m123-16h20m-62 21h77m17-17h13m57 32h36m-45 4h10m137-23h62m-386 20h47m311-39h42"/>
+    </g>
+
+    <!-- Kız Kulesi -->
+    <g transform="translate(827 0)">
+      <path fill="#111630" d="M-75 246v-5h13v-6h7v-14h101v12h21v7h13v6z"/>
+      <path fill="#c7836f" d="M-52 217h91v18h-91z"/>
+      <path fill="#764867" d="M-52 217h60v18h-60z"/>
+      <path fill="#272143" d="m-61 219 13-13h83l14 13z"/>
+      <path fill="#503456" d="m-61 219 13-13h14l-5 13z"/>
+      <path fill="#ffc786" stroke="#392343" stroke-width="2" d="M-46 222h5v9h-5zm13 0h5v9h-5zm54 0h5v9h-5zm12 0h5v9h-5z"/>
+      <path fill="#ea9a7c" d="M-18 181h34l4 54h-42z"/>
+      <path fill="#734568" d="M-18 181H3v54h-25z"/>
+      <path fill="#30203e" d="M-25 181h48v6h-48zm3 12h42v2h-42zm0 13h42v2h-42zm9-8h5v6h-5zm20 0h5v6H7zm-20 14h5v7h-5zm20 0h5v7H7zm-12 23v-8a4 4 0 0 1 8 0v8z"/>
+      <path fill="#331e40" d="m-21 181 8-9v-16h24v16l9 9zm5-25 5-7q-4-11 7-18l3-11 3 11q11 7 7 18l6 7z"/>
+      <path fill="#965371" d="M-1 131q9 5 8 17h-8zm0 43h10l5 6H-1Z"/>
+      <path stroke="#271c3c" stroke-width="2" d="M-1 125V90m-19 92v-10h38v10m-40-11h42"/>
+      <path fill="#ff665b" d="M-2 91q-8 4-21-2v12q12 5 21 2z"/>
+      <path fill="#fff1df" d="M-13 94a3.3 3.3 0 1 0 0 6 3 3 0 0 1 0-6Z"/>
+      <circle cx="-11" cy="97" r="1" fill="#fff1df"/>
+      <path fill="#ffda83" d="M-10 158h5v10h-5zm8 0h4v10h-4zm7 0h4v10H5z"/>
+      <circle cy="163" r="33" fill="url(#halo)">
+        <animate attributeName="opacity" values="1;.5;1" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <path stroke="#ffc995" stroke-width="2" d="M-67 239H64m-113-5v-2m7 2v-2m84 2v-2"/>
+      <path stroke="#10162f" stroke-width="3" d="M-79 246H83m-166 3h114m14 0h28"/>
+    </g>
+
+    <!-- The ferry travels east. The base transform also works in static SVG viewers. -->
+    <g transform="translate(586 263)">
+      <animateTransform attributeName="transform" type="translate" from="325 263" to="1144 263" dur="72s" begin="-23s" repeatCount="indefinite"/>
+      <g>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.17;.995;1" dur="72s" begin="-23s" repeatCount="indefinite"/>
+        <path stroke="#b5bce4" opacity=".6" d="M-104 1H39m-126 3h46m-70 2h17m24-8h24"/>
+        <path fill="#191932" d="M-49-9h102L42 0h-81Z"/>
+        <path fill="#eee3dc" d="M-42-10v-6h6v-6h59v-5h8v5h6v6h4v6z"/>
+        <path stroke="#36223c" stroke-width="2" d="M-45-10h90m-84-7h77m-76-6h76"/>
+        <path stroke="#a05d49" stroke-dasharray="3 3" stroke-width="3" d="M-36-13h73m-68-7h64"/>
+        <path stroke="#ffe39f" stroke-dasharray="3 3" stroke-width="2" d="M-37-13h73m-68-7h62"/>
+        <path fill="#ef9851" d="M-10-24v-12h9v12zm15 0v-12h9v12z"/>
+        <path stroke="#131833" stroke-width="3.5" d="M-11-36H0m4 0h11"/>
+        <path stroke="#d6c9ca" stroke-width="1.4" d="M-24-23v-14m51 11v-14"/>
+        <path stroke="#e46858" stroke-width="2.5" d="M-40-2h84"/>
+        <circle cx="27" cy="-40" r="1.7" fill="#fff0ad"/>
+      </g>
+    </g>
+
+    <g transform="translate(55 0)" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+      <g fill="none" stroke="#ffb593" stroke-width="2.1">
+        <path d="M9 79S1 71 1 65a8 8 0 0 1 16 0c0 6-8 14-8 14Z"/>
+        <circle cx="9" cy="65" r="2.7"/>
+      </g>
+      <text x="30" y="74" fill="#ffb593" font-size="19" font-weight="700" letter-spacing="3.4">ISTANBUL, TR</text>
+      <text x="-3" y="156" fill="#fafaff" font-size="72" font-weight="700" letter-spacing="-3">Mert Ali Dalkır</text>
+      <text y="210" fill="#d1d8f2" font-size="29" font-weight="500" letter-spacing="-.35">Mobile developer &amp; studio founder</text>
+    </g>
+  </g>
+</svg>
