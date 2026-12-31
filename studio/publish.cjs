@@ -66,8 +66,8 @@ function bubble(name,x,y,delay,side=false){
     <text text-anchor="middle" y="45" font-family="Jersey 10, monospace" font-size="45" fill="#312133">${name}</text>
   </g>`;
 }
-const pets=`<image x="1098" y="609" width="240" height="240" href="data:image/png;base64,${base64('dobby.png')}"/>`
-  +bubble('Mia',328,368,0)+bubble('Dobby',1406,650,8,true);
+const pets=`<image x="162" y="714" width="300" height="150" href="data:image/png;base64,${base64('dobby.png')}"/>`
+  +bubble('Mia',328,368,0)+bubble('Dobby',544,769,8,true);
 let card=room.replace('aria-hidden="true"','role="img" aria-label="'+label+'"')
    .replace('<defs>',()=>'<title>'+label+'</title><style><![CDATA['+jersey+']]></style><image width="1774" height="887" href="data:image/png;base64,'+image+'"/><defs>')
    .replaceAll('var(--skyTop,#151c37)',top).replaceAll('var(--skyBottom,#304672)',bottom)
