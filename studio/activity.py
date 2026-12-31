@@ -27,17 +27,18 @@ def atom(path,obj):
     tmp.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')))
     tmp.replace(p)
 calendar_only='--contributions' in sys.argv
+window='(from:"%sT00:00:00+03:00",to:"%sT23:59:59+03:00")' % (start,end)
 v=query('''{user(login:"mertdlkr"){id login repositories(privacy:PUBLIC, isFork:false, ownerAffiliations:[OWNER]){totalCount}
-contributionsCollection{restrictedContributionsCount contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}''')['user']
+contributionsCollection'''+window+'''{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}''')['user']
 assert v['login']=='mertdlkr'
 c=v['contributionsCollection']['contributionCalendar']
 daily_activity={d['date']:d['contributionCount'] for w in c['weeks'] for d in w['contributionDays']}
 weekly=[sum(d['contributionCount'] for d in w['contributionDays']) for w in c['weeks']][-25:]
-shared=[daily_activity.get((start+dt.timedelta(days=n)).isoformat(),0) for n in range(365)]
+shared=[daily_activity[(start+dt.timedelta(days=n)).isoformat()] for n in range(365)]
 def save(counts,kind):
     assert len(counts)==365 and len(weekly)==25
     summary={'shared':shared,'start':start.isoformat(),'end':end.isoformat(),'counts':counts,'kind':kind,
-        'total':sum(counts),'contributions':c['totalContributions'],'active':sum(1 for n in daily_activity.values() if n),
+        'total':sum(counts),'contributions':sum(shared),'active':sum(1 for n in shared if n),
         'publicRepos':v['repositories']['totalCount'],'weekly':weekly}
     atom('activity.json',summary)
     print('Verified daily '+kind+' and weekly activity.')
