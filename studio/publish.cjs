@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const {istanbulTime,interior,conditions,outside,skyColors}=require('./scene.js');
+const {profileSvg,roles}=require('./readme.cjs');
 const tmp=process.env.RUNNER_TEMP || '.';
 const out=process.argv[2] || '_site';
 const source=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
@@ -73,6 +74,7 @@ function nameplate(name){
   </svg>`;
 }
 const html=template.replace('__DATA__',()=>snapshot)
+  .replace('__ROLES__',()=>roles.map(([role,company])=>`<li>${role} of <strong>${company}</strong></li>`).join('\n'))
   .replace('__FONTS__',()=>jersey+'\n'+pixelify)
   .replace('__SVG__',()=>interactive)
   .replace('__TAGS__',()=>nameplate('Mia')+nameplate('Dobby'))
@@ -112,3 +114,8 @@ for(const id of ['miaBreath','dobbyBreath','miaDream','dobbyDream']){
 }
 assert(card.includes('id="steam"><g')&&card.includes('id="fans"><g'));
 write('office.svg',card);
+for(const mobile of [false,true]){
+  const profile=profileSvg({card,activity,weather,updated,fonts:pixelify},mobile);
+  assert(!/<script\b|href="(?!#|data:)/i.test(profile));
+  write(mobile?'profile-mobile.svg':'profile.svg',profile);
+}

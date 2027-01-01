@@ -86,7 +86,7 @@ function buildGrid(){
    if(key===selection||(!picked&&i===days.length-1))pick();
  });
 }
-let recent=false;
+let recent=new URLSearchParams(location.search).get('period')==='365';
 $('allTime').onclick=()=>{recent=false;renderActivity()};
 $('lastYear').onclick=()=>{recent=true;renderActivity()};
 function renderActivity(){

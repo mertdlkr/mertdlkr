@@ -42,7 +42,7 @@ jobs:
         run: |
           node --check studio/studio.js
           node studio/publish.cjs _site
-          python3 -c "from xml.etree import ElementTree; ElementTree.parse('_site/office.svg')"
+          python3 -c "from xml.etree import ElementTree; import sys; [ElementTree.parse(f) for f in sys.argv[1:]]" _site/*.svg
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
