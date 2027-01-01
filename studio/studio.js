@@ -49,13 +49,16 @@ function scrub(e){
 grid.addEventListener('pointerdown',scrub);
 grid.addEventListener('pointermove',scrub);
 let showShared=false;
+const dayLabel=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const sum=values=>values.reduce((total,n)=>total+n,0);
 $('switchView').onclick=()=>{showShared=!showShared;buildGrid()};
 function buildGrid(){
  const commits=data.kind==='commits'&&!showShared;
  const days=commits?data.counts:data.shared;
- $('total').textContent=days.reduce((a,b)=>a+b,0).toLocaleString('en-US');
- $('calendarTitle').textContent=commits?'commits in the last year':'contributions in the last year';
+ $('total').textContent=sum(days).toLocaleString('en-US');
+ $('calendarTitle').textContent=commits?'commits in the last 365 days':'contributions in the last 365 days';
  $('calendarKind').textContent=commits?'Public & private · Accessible default branches':'GitHub activity · Includes shared private contributions';
+ $('calendarRange').textContent=dayLabel.format(Date.parse(data.start))+' – '+dayLabel.format(Date.parse(data.end));
  $('switchView').hidden=data.kind!=='commits';
  $('switchView').textContent=commits?'All contributions ⇄':'Commits ⇄';
  $('heatmap').setAttribute('aria-label',commits?'Daily commits':'Daily GitHub contributions');
@@ -73,7 +76,7 @@ function buildGrid(){
     text(x,compact?17:12,d.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'}));last=x
    }
    const unit=commits?'commit':'contribution';
-   const label=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · '+count+' '+unit+(count===1?'':'s');
+   const label=dayLabel.format(d)+' · '+count+' '+unit+(count===1?'':'s');
    const index=count===0?0:count<6?1:count<16?2:count<35?3:4;
    const r=domSVG(el,'rect',{x,y,width:10,height:10,fill:colors[index],'aria-label':label,role:'button',tabindex:-1});
    const key=d.toISOString().slice(0,10);
@@ -83,17 +86,56 @@ function buildGrid(){
    if(key===selection||(!picked&&i===days.length-1))pick();
  });
 }
-function update(s){
- if(s.weather.current.time>live.current.time){live=s.weather;weather()}
- if(stamp===s.updated)return;
- if(data&&selection===data.end)selection='';
- data=s.activity;stamp=s.updated;
- for(const k of ['contributions','active','ownedRepos'])$(k).textContent=data[k].toLocaleString('en-US');
+let recent=false;
+$('allTime').onclick=()=>{recent=false;renderActivity()};
+$('lastYear').onclick=()=>{recent=true;renderActivity()};
+function renderActivity(){
+ $('allTime').setAttribute('aria-pressed',String(!recent));
+ $('lastYear').setAttribute('aria-pressed',String(recent));
  const includesPrivate=data.ownedRepos>data.publicRepos;
- $('repoLabel').textContent=includesPrivate?'owned repos':'public repos';
+ const commits=recent&&data.kind==='commits';
+ const contributions=recent?sum(data.shared):data.contributions;
+ const active=recent?data.shared.filter(n=>n>0).length:data.active;
+ $('contributions').textContent=contributions.toLocaleString('en-US');
+ $('active').textContent=active.toLocaleString('en-US');
+ $('thirdValue').textContent=(commits?data.total:data.ownedRepos).toLocaleString('en-US');
+ $('thirdLabel').textContent=commits?'commits':includesPrivate?'owned repos':'public repos';
+ $('thirdValue').parentElement.title=commits?'Commits on accessible default branches':'Current repositories owned by mertdlkr, excluding forks';
  $('coverage').textContent=includesPrivate?'Public & private':'Public & shared activity';
- const firstYear=Number(data.since.slice(0,4));
+ $('frequency').textContent=recent?'Weekly':'Yearly';
  $('history').replaceChildren();
+ $('history').classList.toggle('weekly',recent);
+ $('history').setAttribute('aria-label',recent?'Contributions by week':'Contributions by year');
+ if(recent)renderWeeks();else renderYears();
+}
+function renderWeeks(){
+ // Follow the heatmap's Sunday columns, counting only days inside the window.
+ const start=Date.parse(data.start),offset=new Date(start).getUTCDay();
+ const weeks=[];
+ for(let from=0;from<data.shared.length;){
+  const to=Math.min(data.shared.length,from+7-(from+offset)%7);
+  weeks.push({from,to,count:sum(data.shared.slice(from,to))});
+  from=to;
+ }
+ const bars=document.createElement('div'),range=document.createElement('div');
+ bars.className='weeks';range.className='week-range';
+ const max=Math.max(1,...weeks.map(w=>w.count));
+ const dateAt=i=>dayLabel.format(start+i*86400000);
+ for(const {from,to,count} of weeks){
+  const bar=document.createElement('i');
+  bar.style.height=(count?Math.max(2,count*100/max):0)+'%';
+  bar.title=dateAt(from)+' – '+dateAt(to-1)+' · '+count+(count===1?' contribution':' contributions');
+  bars.appendChild(bar);
+ }
+ for(const i of [0,data.shared.length-1]){
+  const label=document.createElement('time');
+  label.textContent=dateAt(i);
+  range.appendChild(label);
+ }
+ $('history').append(bars,range);
+}
+function renderYears(){
+ const firstYear=Number(data.since.slice(0,4));
  const max=Math.max(1,...data.annual);
  for(const [index,n] of data.annual.entries()){
   const year=firstYear+index;
@@ -106,6 +148,13 @@ function update(s){
   column.append(amount,bar,label);
   $('history').appendChild(column);
  }
+}
+function update(s){
+ if(s.weather.current.time>live.current.time){live=s.weather;weather()}
+ if(stamp===s.updated)return;
+ if(data&&selection===data.end)selection='';
+ data=s.activity;stamp=s.updated;
+ renderActivity();
  $('stamp').textContent='GitHub · '+stamp.slice(0,10).split('-').reverse().join('.')+' '+niceTime(stamp);
  if(s.weather.current.time>=live.current.time)live=s.weather;
  buildGrid();weather();
