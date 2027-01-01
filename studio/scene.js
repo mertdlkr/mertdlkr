@@ -24,7 +24,24 @@ function markup(nodes){
 }
 const anim=(e,attributeName,values,dur,begin=0,extras={})=>svg(e,'animate',{attributeName,values,dur:dur+'s',begin:begin+'s',repeatCount:'indefinite',...extras});
 const move=(e,type,from,to,dur,begin=0)=>svg(e,'animateTransform',{attributeName:'transform',type,from,to,dur:dur+'s',begin:begin+'s',repeatCount:'indefinite'});
-function sleepingPet(parent,id,art,x,y,lift,period,phase){
+// Each burst has its own flight time. The rest of its cycle is silent.
+function dreamBurst(parent,cycle,at,flight,color,drift,sizes){
+  const group=svg(parent,'g',{fill:color});
+  const times=(...fractions)=>[0,...fractions.map(f=>(f*flight/cycle).toFixed(5)),1].join(';');
+  sizes.forEach((size,i)=>{
+    // Start on the previous loop so a burst can already be in flight on load.
+    const begin=at+i*.94-cycle;
+    const z=svg(group,'g',{opacity:0});
+    anim(z,'opacity','0;1;1;0;0',cycle,begin,{keyTimes:times(.14,.72,1)});
+    const motion={attributeName:'transform',dur:cycle+'s',begin:begin+'s',repeatCount:'indefinite'};
+    svg(z,'animateTransform',{...motion,type:'translate',keyTimes:times(.5,1),
+      values:'0 0;'+drift+';0 0'});
+    const glyph=svg(z,'use',{href:sizes.length===2?'#littleZ':'#sleepZ'});
+    svg(glyph,'animateTransform',{...motion,type:'scale',keyTimes:times(1),
+      values:(size*.65)+';'+(size*1.25)+';'+(size*1.25)});
+  });
+}
+function sleepingPet(parent,id,art,x,y,lift,period,phase,cycle,starts){
   const breath=svg(parent,'g',{id:id+'Breath',mask:'url(#'+id+'Back)'});
   svg(breath,'use',{href:'#'+art});
   // A short inhale, longer exhale and a quiet pause between breaths.
@@ -34,19 +51,14 @@ function sleepingPet(parent,id,art,x,y,lift,period,phase){
     dur:period+'s',begin:-phase+'s',repeatCount:'indefinite'
   });
   const trail=svg(parent,'g',{id:id+'Dream',transform:'translate('+x+' '+y+')'});
-  for(let i=0;i<3;i++){
-    const start=-(phase+i*period/3);
-    const z=svg(trail,'g',{});
-    move(z,'translate','0 0','60 -100',period,start);
-    anim(z,'opacity','0;1;1;0',period,start,{keyTimes:'0;.13;.79;1'});
-    const glyph=svg(z,'use',{href:'#sleepZ'});
-    move(glyph,'scale','.65','1.35',period,start);
-  }
+  dreamBurst(trail,cycle,starts[0],3.3,'#fff2c8','30 -50;60 -100',[1.1,.95,.8]);
+  dreamBurst(trail,cycle,starts[1],2.8,'#a9f7e3','30 -38;42 -84',[1.15,1]);
+  dreamBurst(trail,cycle,starts[2],3.1,'#e0d4ff','7 -38;33 -81',[1.15]);
 }
 function interior(){
   const rack=[],fans=[],steam=[],water=[],sleep=[];
-  sleepingPet(sleep,'mia','officeArt',394,462,5,3.8,.45);
-  sleepingPet(sleep,'dobby','dogArt',398,747,6,4.6,2.25);
+  sleepingPet(sleep,'mia','officeArt',394,462,5,3.8,.45,23,[-2.2,6,14.8]);
+  sleepingPet(sleep,'dobby','dogArt',398,747,6,4.6,2.25,26,[10,-1.6,19.6]);
   [369,400,430,504,547,580,614,645].forEach((y,i)=>{
     for(let j=0;j<3;j++){
       const x=[1626,1637,1717][j]+(i%3===2&&j===1?11:0);
