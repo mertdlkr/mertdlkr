@@ -88,11 +88,23 @@ function update(s){
  if(stamp===s.updated)return;
  if(data&&selection===data.end)selection='';
  data=s.activity;stamp=s.updated;
- for(const k of ['contributions','active','publicRepos'])$(k).textContent=data[k].toLocaleString('en-US');
+ for(const k of ['contributions','active','ownedRepos'])$(k).textContent=data[k].toLocaleString('en-US');
+ const includesPrivate=data.ownedRepos>data.publicRepos;
+ $('repoLabel').textContent=includesPrivate?'owned repos':'public repos';
+ $('coverage').textContent=includesPrivate?'Public & private':'Public & shared activity';
+ const firstYear=Number(data.since.slice(0,4));
  $('history').replaceChildren();
- const max=Math.max(1,...data.weekly);
- for(const n of data.weekly){
-  const bar=document.createElement('i');bar.style.height=Math.max(3,n*100/max)+'%';bar.style.opacity=.45+.55*n/max;bar.title=n+' contributions';$('history').appendChild(bar)
+ const max=Math.max(1,...data.annual);
+ for(const [index,n] of data.annual.entries()){
+  const year=firstYear+index;
+  const column=document.createElement('div');
+  const amount=document.createElement('span'),bar=document.createElement('i'),label=document.createElement('span');
+  amount.textContent=n.toLocaleString('en-US');
+  bar.style.height=(n?Math.max(2,30*n/max):0)+'px';
+  label.textContent=year;
+  column.title=year+' · '+amount.textContent+(n===1?' contribution':' contributions');
+  column.append(amount,bar,label);
+  $('history').appendChild(column);
  }
  $('stamp').textContent='GitHub · '+stamp.slice(0,10).split('-').reverse().join('.')+' '+niceTime(stamp);
  if(s.weather.current.time>=live.current.time)live=s.weather;
@@ -141,7 +153,7 @@ function greetPets(){
       function show(){
         clearTimeout(timeout);
         speech.dataset.pet=id;
-        $('petName').textContent=name;
+        speech.setAttribute('aria-label',name);
         speech.setAttribute('aria-hidden','false');
       }
       function hideAfter(ms){

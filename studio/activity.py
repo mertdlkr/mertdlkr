@@ -28,23 +28,45 @@ def atom(path,obj):
     tmp.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')))
     tmp.replace(p)
 calendar_only='--contributions' in sys.argv
-window='(from:"%s",to:"%s")' % (
-    dt.datetime.combine(start,dt.time.min,tz).isoformat(),
-    dt.datetime.combine(end,dt.time(23,59,59),tz).isoformat())
-v=query('''{user(login:"mertdlkr"){id login repositories(privacy:PUBLIC, isFork:false, ownerAffiliations:[OWNER]){totalCount}
-contributionsCollection'''+window+'''{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}''')['user']
+v=query("""{user(login:"mertdlkr"){
+    id login createdAt
+    owned:repositories(isFork:false,ownerAffiliations:[OWNER]){totalCount}
+    public:repositories(privacy:PUBLIC,isFork:false,ownerAffiliations:[OWNER]){totalCount}
+}}""")['user']
 assert v['login']=='mertdlkr'
-c=v['contributionsCollection']['contributionCalendar']
-daily_activity={d['date']:d['contributionCount'] for w in c['weeks'] for d in w['contributionDays']}
-weekly=[sum(d['contributionCount'] for d in w['contributionDays']) for w in c['weeks']][-25:]
-shared=[daily_activity[(start+dt.timedelta(days=n)).isoformat()] for n in range(365)]
+since=dt.datetime.fromisoformat(v['createdAt'].replace('Z','+00:00')).astimezone(tz).date()
+
+# GitHub limits each contribution calendar to a year. Request disjoint ranges
+# and count each returned calendar day once, including leap days. GitHub already
+# includes visible private activity in contributionCount.
+periods=[]
+for year in range(since.year,end.year+1):
+    first=max(since,dt.date(year,1,1))
+    last=min(end,dt.date(year,12,31))
+    periods.append(f'y{year}:contributionsCollection(from:"{first}T00:00:00Z",to:"{last}T23:59:59Z")'
+                   '{contributionCalendar{weeks{contributionDays{date contributionCount}}}}')
+calendars=query('{user(login:"mertdlkr"){'+' '.join(periods)+'}}')['user']
+daily_activity={}
+annual=collections.Counter()
+for collection in calendars.values():
+    for week in collection['contributionCalendar']['weeks']:
+        for day in week['contributionDays']:
+            date=dt.date.fromisoformat(day['date'])
+            if since<=date<=end:
+                assert date not in daily_activity
+                daily_activity[date]=day['contributionCount']
+                annual[date.year]+=day['contributionCount']
+assert len(daily_activity)==(end-since).days+1
+# Only the recent 365 days are published individually for the lower calendar.
+shared=[daily_activity.get(start+dt.timedelta(days=n),0) for n in range(365)]
 def save(counts,kind):
-    assert len(counts)==365 and len(weekly)==25
+    assert len(counts)==365
     summary={'shared':shared,'start':start.isoformat(),'end':end.isoformat(),'counts':counts,'kind':kind,
-        'total':sum(counts),'contributions':sum(shared),'active':sum(1 for n in shared if n),
-        'publicRepos':v['repositories']['totalCount'],'weekly':weekly}
+        'total':sum(counts),'contributions':sum(annual.values()),'active':sum(1 for n in daily_activity.values() if n),
+        'since':since.isoformat(),'annual':[annual[y] for y in range(since.year,end.year+1)],
+        'ownedRepos':v['owned']['totalCount'],'publicRepos':v['public']['totalCount']}
     atom('activity.json',summary)
-    print('Verified daily '+kind+' and weekly activity.')
+    print('Verified daily '+kind+' and lifetime activity.')
 if calendar_only:
     save(shared,'contributions')
     sys.exit(0)

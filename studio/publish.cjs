@@ -14,12 +14,16 @@ const activity=JSON.parse(read('activity.json'));
 const weather=JSON.parse(read('weather.json'));
 const updated=istanbulTime();
 const snapshot=JSON.stringify({activity,weather,updated}).replaceAll('<','\\u003c');
-assert.deepEqual(Object.keys(activity).sort(),['active','contributions','counts','end','kind','publicRepos','shared','start','total','weekly']);
+assert.deepEqual(Object.keys(activity).sort(),['active','annual','contributions','counts','end','kind','ownedRepos','publicRepos','shared','since','start','total']);
 assert(['commits','contributions'].includes(activity.kind));
 assert.equal(activity.counts.length,365);
-assert.equal(activity.weekly.length,25);
+assert.match(activity.since,/^\d{4}-\d{2}-\d{2}$/);
+assert.equal(activity.annual.length,Number(activity.end.slice(0,4))-Number(activity.since.slice(0,4))+1);
+assert.equal(activity.annual.reduce((a,b)=>a+b,0),activity.contributions);
+assert(activity.active<=(Date.parse(activity.end)-Date.parse(activity.since))/86400000+1);
+assert(activity.ownedRepos>=activity.publicRepos);
 assert.equal(activity.shared.length,365);
-assert(activity.counts.concat(activity.weekly,activity.shared).every(v=>Number.isSafeInteger(v)&&v>=0));
+assert(activity.counts.concat(activity.annual,activity.shared,activity.active,activity.ownedRepos,activity.publicRepos).every(v=>Number.isSafeInteger(v)&&v>=0));
 assert.equal(activity.counts.reduce((a,b)=>a+b,0),activity.total);
 assert(!/github_pat_|gh[pousr]_|[0-9a-f]{40}|[\w-]+\/[\w-]+/.test(snapshot));
 const calendar=weather.daily;
@@ -48,9 +52,30 @@ function backdrop(images){
 }
 const interactive=backdrop('<image width="1774" height="887" href="night.png"/>'+
   '<image id="day" width="1774" height="887" href="day.png"/>');
+// The same stepped, illuminated sign is used for hover, touch and the SVG card.
+function nameplate(name){
+  const dog=name==='Dobby',w=dog?204:164;
+  const heart=dog?'#3184ed':'#e04a68',shine=dog?'#acdeff':'#ffc1bd';
+  const bottom=dog?'':'H99V84H93V91H85V84H79V78';
+  const left=dog?'V50H4V44H-4V34H4V28H10':'';
+  return `<svg class="tag-${name.toLowerCase()}" viewBox="-10 -5 ${w+16} 102" width="${w+16}" height="102" aria-hidden="true">
+    <path fill="#ffe8a3" stroke="#301b27" stroke-width="5" d="M10 15H16V9H22V3H${w-12}V9H${w-6}V15H${w}V66H${w-6}V72H${w-12}V78${bottom}H22V72H16V66H10${left}V15Z"/>
+    <path fill="#482a2b" d="M17 20H23V14H29V10H${w-18}V15H${w-12}V20H${w-7}V60H${w-12}V66H${w-18}V71H28V66H22V61H17Z"/>
+    <path fill="#fff1c7" d="M24 24H30V18H${w-20}V24H${w-14}V56H${w-20}V63H30V56H24Z"/>
+    <path fill="#fffcee" d="M30 18H${w-20}V23H30ZM24 24H29V34H24Z"/>
+    <text x="${w/2-13}" y="54" text-anchor="middle" font-family="'Jersey 10',monospace" font-weight="400" font-size="49" textLength="${dog?100:60}" lengthAdjust="spacingAndGlyphs" fill="#321f2c">${name}</text>
+    <g transform="translate(${w-57} 27) scale(3)">
+     <g class="pet-heart">
+      <path fill="${heart}" d="M1 0H4V1H5V2H6V1H7V0H10V1H11V4H10V5H9V6H8V7H7V8H6V9H5V8H4V7H3V6H2V5H1V4H0V1H1Z"/>
+      <path fill="${shine}" d="M2 1H4V2H3V3H2Z"/>
+     </g>
+    </g>
+  </svg>`;
+}
 const html=template.replace('__DATA__',()=>snapshot)
   .replace('__FONTS__',()=>jersey+'\n'+pixelify)
   .replace('__SVG__',()=>interactive)
+  .replace('__TAGS__',()=>nameplate('Mia')+nameplate('Dobby'))
   .replace('__SCRIPT__',()=>client).replace('__URL__',read('weather-url.txt').trim())
   .replace('<figure role=',day?'<figure class="sun" role=':'<figure role=');
 assert(!/__\w+__/.test(html));
@@ -62,15 +87,13 @@ for(const f of ['day.png','night.png','dobby.png'])fs.copyFileSync(path.join(__d
 const image=base64(day?'day.png':'night.png');
 const [top,bottom]=skyColors(day);
 const label='Mia the tabby and Dobby the Jack Russell in an Istanbul office overlooking the Bosphorus';
-function bubble(name,x,y,delay,side=false){
-  const outline=side?'H-76V56H-84V42H-96V22H-84V8H-76Z':'H10V76H-10V64H-76V56H-84V8H-76Z';
+function bubble(name,x,y,delay){
   return `<g opacity="0" transform="translate(${x} ${y})">
     <animate attributeName="opacity" values="0;0;1;1;0;0" begin="${delay}s" keyTimes="0;.16;.18;.37;.40;1" dur="16s" repeatCount="indefinite"/>
-    <path fill="#ffefc5" stroke="#221627" stroke-width="5" d="M-76 0H76V8H84V56H76V64${outline}"/>
-    <text text-anchor="middle" y="45" font-family="Jersey 10, monospace" font-size="45" fill="#312133">${name}</text>
+    ${nameplate(name)}
   </g>`;
 }
-const names=bubble('Mia',300,368,0)+bubble('Dobby',544,769,8,true);
+const names=bubble('Mia',205,347,0)+bubble('Dobby',454,747,8);
 let card=backdrop('<image width="1774" height="887" href="data:image/png;base64,'+image+'"/>')
    .replace('href="dobby.png?v=sleep"',()=>'href="data:image/png;base64,'+base64('dobby.png')+'"')
    .replace('aria-hidden="true"','role="img" aria-label="'+label+'"')
