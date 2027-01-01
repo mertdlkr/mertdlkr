@@ -11,6 +11,29 @@
   <mask id="dobbyBack" maskUnits="userSpaceOnUse" x="193" y="737" width="114" height="62">
    <ellipse cx="250" cy="749" rx="57" ry="50" fill="url(#furEdge)"/>
   </mask>
+  <clipPath id="miaEar">
+   <path d="M320 495V473L324 470H331L346 484V492L332 499Z"/>
+  </clipPath>
+  <clipPath id="tailRoot">
+   <rect x="291" y="490" width="76" height="61"/>
+  </clipPath>
+  <!-- The same moving centerline carries the outline, fur and tabby stripes. -->
+  <path id="tailCurve" d="M291 533C302 533 305 533 309 533S313 533 313 533">
+   <animate attributeName="d" dur="27s" repeatCount="indefinite"
+    keyTimes="0;.19;.21;.24;.27;.46;.475;.49;.57;.60;.63;1"
+    values="M291 533C302 533 305 533 309 533S313 533 313 533;
+            M291 533C302 533 305 533 309 533S313 533 313 533;
+            M291 533C306 533 311 533 318 529S325 521 328 517;
+            M291 533C312 533 326 536 339 526S343 513 339 509;
+            M291 533C315 533 330 538 342 531S349 521 346 517;
+            M291 533C315 533 330 538 342 531S349 521 346 517;
+            M291 533C315 533 330 537 342 530S347 517 341 514;
+            M291 533C315 533 330 538 342 531S349 521 346 517;
+            M291 533C315 533 330 538 342 531S349 521 346 517;
+            M291 533C312 533 321 536 328 530S332 517 329 515;
+            M291 533C302 533 305 533 309 533S313 533 313 533;
+            M291 533C302 533 305 533 309 533S313 533 313 533"/>
+  </path>
   <path id="sleepZ" fill="#fff2c8" stroke="#18182e" stroke-width="5" paint-order="stroke"
     d="M-12-12H12V-6H9V-3H6V0H3V3H0V6H12V12H-12V6H-9V3H-6V0H-3V-3H0V-6H-12Z"/>
   <clipPath id="glass">
@@ -110,4 +133,50 @@
    <circle fill="#221927" r="5"/>
  </g>
  <g id="sleep"></g>
+ <!-- Mia tucks her tail against her cheek, then flicks her ear. -->
+ <g id="miaCurl" clip-path="url(#tailRoot)" fill="none" stroke-linecap="round" opacity="0">
+  <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.19;.2;.62;.63;1" dur="27s" repeatCount="indefinite"/>
+  <use href="#tailCurve" stroke="#110f19" stroke-width="23"/>
+  <use href="#tailCurve" stroke="#5d4237" stroke-width="16"/>
+  <use href="#tailCurve" stroke="#a87a55" stroke-width="10" transform="translate(0 -3)"/>
+  <use href="#tailCurve" stroke="#342630" stroke-width="16" stroke-linecap="butt" stroke-dasharray="11 13"/>
+ </g>
+ <g id="miaTwitch" opacity="0">
+  <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.255;.31;1" calcMode="discrete" dur="27s" repeatCount="indefinite"/>
+  <path fill="#966b50" d="M322 473H332L345 486V491L329 496Z"/>
+  <g clip-path="url(#miaEar)">
+   <animateTransform attributeName="transform" type="rotate" dur="27s" repeatCount="indefinite"
+    keyTimes="0;.26;.268;.28;.29;.302;1"
+    values="0 332 496;0 332 496;-19 332 496;0 332 496;-10 332 496;0 332 496;0 332 496"/>
+   <use href="#officeArt"/>
+  </g>
+ </g>
+ <!-- Dobby closes his eye and reaches one forepaw out along the floor. -->
+ <g id="dobbyDoze" opacity="0" shape-rendering="crispEdges">
+  <animate attributeName="opacity" dur="33s" repeatCount="indefinite"
+   keyTimes="0;.065;.073;.38;.393;.78;.786;.794;1" values="0;0;1;1;0;0;1;0;0"/>
+  <path fill="#b04d26" d="M321 800H324V797H327V794H349V797H351V802H347V805H343V807H329V804H321Z"/>
+  <path fill="#743126" d="M325 801H347V805H343V807H329V805H325Z"/>
+  <path fill="#140f1e" d="M322 799H326V801H329V802H343V801H347V799H350V803H346V805H343V807H329V805H325V803H322Z"/>
+ </g>
+ <g id="dobbyStretch" opacity="0" shape-rendering="crispEdges">
+  <animate attributeName="opacity" dur="33s" repeatCount="indefinite"
+   keyTimes="0;.094;.104;.332;.345;1" values="0;0;1;1;0;0"/>
+  <path fill="#100d22" d="M373 834H376V830H381V826H387V822H395V819H402V822H406V826H410V830H413V844H373Z"/>
+  <path fill="#b8afcf" d="M376 835H379V831H384V828H391V825H396V823H402V826H405V830H409V841H376Z"/>
+  <path fill="#fff2e6" d="M377 835H380V831H385V828H391V825H397V823H401V827H404V834H394V838H377Z"/>
+  <path fill="#e6dff1" d="M388 837H393V833H397V830H405V835H400V838H395V841H388Z"/>
+  <g>
+   <animateTransform attributeName="transform" type="translate" dur="33s" repeatCount="indefinite"
+    keyTimes="0;.1;.124;.143;.16;.31;.333;.345;1"
+    values="0 0;0 0;16 7;26 10;22 8;22 8;5 3;0 0;0 0"/>
+   <path fill="#30253f" opacity=".6" d="M372 841H414V846H409V848H379V846H372Z"/>
+   <path fill="#100d22" d="M372 835H379V829H383V825H392V821H403V824H408V828H412V841H408V844H375V841H372Z"/>
+   <path fill="#c6bddb" d="M370 831H381V828H386V826H395V824H402V827H406V831H409V839H405V841H377V838H370Z"/>
+   <path fill="#fff2e4" d="M370 827H379V825H388V828H394V824H402V828H405V835H401V838H378V835H370Z"/>
+   <path fill="#ede4ee" d="M370 827H383V830H378V834H375V831H370Z"/>
+   <path fill="#746987" d="M385 834H388V841H385ZM397 833H400V841H397Z"/>
+   <path fill="#19152a" d="M385 837H388V841H385ZM397 836H400V841H397Z"/>
+  </g>
+ </g>
 </svg>
