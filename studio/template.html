@@ -76,7 +76,9 @@ section{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .kicker,.bar strong{font:normal 24px/1 var(--display);color:var(--mint)}
 .kicker::first-letter{color:var(--gold)}
 h2{margin:10px 0 4px;font:normal 32px/1 var(--display);color:var(--paper)}
-p{margin:0 0 12px;color:#ccdaef}
+.roles{list-style:none;margin:7px 0 12px;padding:0;color:var(--muted);line-height:1.5}
+.roles li::before{content:"";display:inline-block;width:6px;height:6px;margin:0 9px 2px 0;background:var(--gold)}
+.roles strong{color:#edf4ff;font-weight:600}
 a,#switchView{color:#91ccff;text-decoration:none;font-size:15px}
 a:hover{text-decoration:underline}
 .links{gap:16px;flex-wrap:wrap}
@@ -165,7 +167,11 @@ __SVG__
 <div class="panel">
 <div class="kicker">&gt; About</div>
 <h2>Mert Ali Dalkır</h2>
-<p>I build mobile apps, games and developer tools in Istanbul. I founded Işık Blockchain.</p>
+<ul class="roles">
+<li>Founder of <strong>Işık Blockchain</strong></li>
+<li>Co-founder of <strong>Mezzala Games</strong></li>
+<li>Founder of <strong>Dalkir Studio</strong></li>
+</ul>
 <div class="links"><a href="https://mertdlkr.com/" target="_blank" rel="noopener">Portfolio ↗</a><a href="https://www.linkedin.com/in/mertdlkr/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://x.com/MertDlkr" target="_blank" rel="noopener">X ↗</a></div>
 </div>
 <div class="panel" id="calendar">
